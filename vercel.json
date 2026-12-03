@@ -44,6 +44,12 @@
     }
   ],
   "rewrites": [
+    {"source":"/justica-seguranca-cidadania","destination":"/justica-seguranca-cidadania/index.html"},
+    {"source":"/justica-seguranca-cidadania/","destination":"/justica-seguranca-cidadania/index.html"},
+    {"source":"/justica-seguranca-cidadania/noticias-2026-11-02","destination":"/justica-seguranca-cidadania/noticias-2026-11-02/index.html"},
+    {"source":"/justica-seguranca-cidadania/noticias-2026-11-02/","destination":"/justica-seguranca-cidadania/noticias-2026-11-02/index.html"},
+    {"source":"/justica-seguranca-cidadania/noticias-2026-12-03","destination":"/justica-seguranca-cidadania/noticias-2026-12-03/index.html"},
+    {"source":"/justica-seguranca-cidadania/noticias-2026-12-03/","destination":"/justica-seguranca-cidadania/noticias-2026-12-03/index.html"},
     { "source": "/entrevistas", "destination": "/api/seo-hub?type=entrevistas" },
     { "source": "/entrevistas/", "destination": "/api/seo-hub?type=entrevistas" },
     { "source": "/entrevistas/:slug", "destination": "/api/seo-hub?type=entrevistas&slug=:slug" },
