@@ -511,6 +511,11 @@ body{background:#eef3f7}
 #voznews-layout-piloto .vnl-count-burst strong{z-index:1}
 #voznews-layout-piloto .vnl-count-burst strong>span:first-child{opacity:0}
 #voznews-layout-piloto .vnl-count-burst .vnl-digit-piece{display:block}
+.vnl-counter-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px}
+#vnl-burst-sound{font:inherit;font-size:12px;font-weight:800;padding:5px 10px;margin-bottom:7px;border:1px solid #23455f;border-radius:6px;background:white;color:#0b2942;cursor:pointer}
+#vnl-burst-sound[aria-pressed="true"]{background:#0b2942;color:#fff}
+.vnl-impact-wave{position:fixed;inset:0;z-index:10000;pointer-events:none;background:radial-gradient(circle at var(--impact-x) var(--impact-y),transparent calc(var(--impact-radius) - 30px),#ffd87599 var(--impact-radius),transparent calc(var(--impact-radius) + 38px))}
+@media(prefers-reduced-motion:reduce){.vnl-impact-wave{display:none}}
 #voznews-layout-piloto .vnl-counter small{color:#dbe7fa;font-size:11px;margin-top:5px}
 #voznews-layout-piloto .vnl-anuario{background:#161717;color:#fff;display:flex;align-items:center;gap:12px;padding:10px}
 #voznews-layout-piloto .vnl-anuario img{max-width:48%;height:139px;object-fit:contain}
@@ -546,7 +551,7 @@ body{background:#eef3f7}
 <div class="vnl-asides"><a class="vnl-small" href="#pc-guia"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=400" alt="Sala decorada"><div><strong>Ambientes e decoração: tendências para o morar</strong><span>Reportagem e tendências</span></div></a><a class="vnl-small" href="#pc-guia"><img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?auto=format&amp;fit=crop&amp;w=400" alt="Quarto e cama arrumada"><div><strong>Cama, mesa e banho: conforto e qualidade</strong><span>Guia da vertical</span></div></a><a class="vnl-small" href="#anuncio-coreto-final"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&amp;fit=crop&amp;w=400" alt="Escritório corporativo"><div><strong>Escritórios com design e ergonomia</strong><span>Mercado corporativo</span></div></a></div>
 <aside class="vnl-merchant"><span class="vnl-flag">OFERECIMENTO</span><img src="https://www.acasabrasileira.com.br/arquivos/logo.png?v=638031787613630000" alt="A Casa Brasileira: logomarca oficial"><b>Variedade para sua casa e seus ambientes</b><a href="https://www.acasabrasileira.com.br/" target="_blank" rel="noopener sponsored">Encontre uma loja</a></aside></div>
 <div class="vnl-lineone">
-<section class="vnl-card"><h2>Nossos números</h2><div class="vnl-counters" aria-label="Indicadores de alcance informados pelo grupo"><div class="vnl-counter"><strong data-vnl-count="200">0</strong><small>milhões de visualizações por mês</small></div><div class="vnl-counter"><strong data-vnl-count="7">0</strong><small>milhões de visualizações por dia</small></div><div class="vnl-counter"><strong data-vnl-count="260">0</strong><small>mil+ no Instagram</small></div><div class="vnl-counter"><strong data-vnl-count="10">0</strong><small>mil horas</small></div><div class="vnl-counter"><strong data-vnl-count="1000">0</strong><small>+ entrevistas</small></div></div><div class="vnl-note">Indicadores institucionais divulgados pelo grupo, não contador em tempo real.</div></section>
+<section class="vnl-card"><div class="vnl-counter-heading"><h2>Nossos números</h2><button type="button" id="vnl-burst-sound" aria-pressed="false" hidden>Som da explosão</button></div><div class="vnl-counters" aria-label="Indicadores de alcance informados pelo grupo"><div class="vnl-counter"><strong data-vnl-count="200">0</strong><small>milhões de visualizações por mês</small></div><div class="vnl-counter"><strong data-vnl-count="7">0</strong><small>milhões de visualizações por dia</small></div><div class="vnl-counter"><strong data-vnl-count="260">0</strong><small>mil+ no Instagram</small></div><div class="vnl-counter"><strong data-vnl-count="10">0</strong><small>mil horas</small></div><div class="vnl-counter"><strong data-vnl-count="1000">0</strong><small>+ entrevistas</small></div></div><div class="vnl-note">Indicadores institucionais divulgados pelo grupo, não contador em tempo real.</div></section>
 <a class="vnl-card vnl-anuario" href="/almanaque-anuario-25/"><img src="/assets/anuario-25-casal-original.svg" alt="Casal apresentando o Anuário Brasileiro 25ª edição"><div><strong>Anuário Brasileiro 25</strong><p>Uma edição histórica. Conheça e participe.</p><span class="vnl-pill">Explore a 25ª edição</span></div></a></div>
 <div class="vnl-linetwo">
 <a class="vnl-linkcard" href="https://www.xelvya.com/" target="_blank" rel="noopener"><img src="https://www.vozdebrasilia.com.br/marcas/xelvya.webp" alt="Marca institucional oficial XELVYA AI"><span>Inteligência artificial em português</span><span class="vnl-pill">Experimente a Xelvya</span></a>
@@ -843,6 +848,9 @@ body{background:#eef3f7}
 </section><div class="voznews-metrics" id="voznews-metrics-bottom" style="background:#071f38;color:#fff;text-align:center;padding:10px 12px;font:800 13px/1.35 Arial,Helvetica,sans-serif;letter-spacing:.15px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)">260 MIL+ SEGUIDORES  •  200 MILHÕES DE VISUALIZAÇÕES/MÊS  •  CERCA DE 7 MILHÕES/DIA  •  10 MIL+ HORAS DE TRANSMISSÃO  •  40 ANOS DE COMUNICAÇÃO</div></main><footer class="footer"><div class="container"><img alt="VOZ NEWS" src="../logo-voznews-oficial.png"/><strong>VOZ NEWS MÓVEIS &amp; DECORAÇÃO</strong><p>TV Voz de Brasília • Informação, credibilidade e visibilidade.</p></div></footer><div class="modal" id="modalContato"><div class="modal-card"><button class="close" data-close="">×</button><h3>Fale conosco</h3><p>Preencha os dados. Ao enviar, seu aplicativo de e-mail abrirá com a mensagem pronta para a equipe Voz News.</p><form class="form-grid" id="formContato"><input name="nome" placeholder="Seu nome" required=""/><input name="email" placeholder="Seu e-mail" required="" type="email"/><input class="full" name="assunto" placeholder="Assunto"/><textarea class="full" name="mensagem" placeholder="Escreva sua mensagem" required=""></textarea><button class="btn primary full" type="submit">ENVIAR MENSAGEM</button></form></div></div><div class="modal" id="modalAnuncie"><div class="modal-card"><button class="close" data-close="">×</button><h3>Anuncie agora</h3><p>Solicite uma proposta comercial para o Voz News Móveis &amp; Decoração.</p><form class="form-grid" id="formAnuncie"><input name="nome" placeholder="Nome do responsável" required=""/><input name="empresa" placeholder="Empresa" required=""/><input name="email" placeholder="E-mail" required="" type="email"/><input name="telefone" placeholder="Telefone / WhatsApp"/><select class="full" name="interesse"><option>Publicidade no portal</option><option>Matéria patrocinada</option><option>Destaque de marca</option><option>Pacote comercial</option></select><textarea class="full" name="mensagem" placeholder="Conte um pouco sobre o que procura"></textarea><button class="btn gold full" type="submit">SOLICITAR PROPOSTA</button></form></div></div><script>const dados=[{nome:'Florense Móveis Planejados',regiao:'Brasil',cat:'Planejados',termos:'florense planejados cozinha closet dormitorio'},{nome:'Todeschini Móveis Planejados',regiao:'Brasil',cat:'Planejados',termos:'todeschini planejados cozinha closet dormitorio'},{nome:'Dell Anno',regiao:'Brasil',cat:'Planejados',termos:'dell anno planejados interiores cozinha'},{nome:'CORETO Móveis Corporativos',regiao:'Brasília',cat:'Móveis corporativos',termos:'coreto escritorio corporativo ergonomia'},{nome:'Bontempo Móveis Planejados',regiao:'Brasília',cat:'Planejados',termos:'bontempo planejados cozinha dormitorio'},{nome:'Atlântida Móveis — Taguatinga',regiao:'Distrito Federal',cat:'Decoração',termos:'atlantida taguatinga moveis loja'},{nome:'Atlântida Móveis — Núcleo Bandeirante',regiao:'Distrito Federal',cat:'Decoração',termos:'atlantida nucleo bandeirante moveis loja'},{nome:'Atlântida Móveis — Planaltina',regiao:'Distrito Federal',cat:'Decoração',termos:'atlantida planaltina moveis loja'},{nome:'Atlântida Móveis — Gama',regiao:'Distrito Federal',cat:'Decoração',termos:'atlantida gama moveis loja'},{nome:'Atlântida Móveis — Paranoá',regiao:'Distrito Federal',cat:'Decoração',termos:'atlantida paranoa moveis loja'},{nome:'Casas Bahia — Ceilândia',regiao:'Distrito Federal',cat:'Decoração',termos:'casas bahia ceilandia moveis loja'},{nome:'Casas Bahia — Paranoá',regiao:'Distrito Federal',cat:'Decoração',termos:'casas bahia paranoa moveis loja'}];function render(){const q=document.querySelector('#q').value.toLowerCase().trim(),r=document.querySelector('#regiao').value,c=document.querySelector('#categoria').value;const f=dados.filter(x=>(!q||(x.nome+' '+x.termos+' '+x.cat).toLowerCase().includes(q))&&(!r||x.regiao===r||r==='Brasil')&&(!c||x.cat===c));document.querySelector('#results').innerHTML=f.length?f.map(x=>`<a class="result" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(x.nome+' '+x.regiao)}"><strong>${x.nome}</strong><small>${x.cat} • ${x.regiao}</small><small>Abrir pesquisa e localização ↗</small></a>`).join(''):'<div class="result"><strong>Nenhum resultado</strong><small>Tente outro termo ou retire os filtros.</small></div>'}document.querySelector('#buscar').onclick=render;document.querySelector('#q').addEventListener('keydown',e=>{if(e.key==='Enter')render()});render();const abrir=t=>document.querySelector(t==='contato'?'#modalContato':'#modalAnuncie').classList.add('open');document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>abrir(b.dataset.open));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('open'));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));function mail(form,tipo){const d=new FormData(form);const corpo=[...d.entries()].map(([k,v])=>k.toUpperCase()+': '+v).join('\n');const assunto=tipo==='contato'?'Contato — Voz News Móveis & Decoração':'Proposta comercial — Voz News Móveis & Decoração';location.href='mailto:tvvozdebrasilia@gmail.com?subject='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo)}document.querySelector('#formContato').onsubmit=e=>{e.preventDefault();mail(e.currentTarget,'contato')};document.querySelector('#formAnuncie').onsubmit=e=>{e.preventDefault();mail(e.currentTarget,'anuncie')};const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));document.querySelectorAll('[data-count]').forEach(el=>{const target=+el.dataset.count,suffix=el.textContent.includes('K')?'K+':el.textContent.includes('M')?'M+':'+';let done=false;const obs=new IntersectionObserver(es=>{if(done||!es[0].isIntersecting)return;done=true;let start;function tick(t){start??=t;const p=Math.min(1,(t-start)/1000);el.textContent=Math.round(target*p).toLocaleString('pt-BR')+suffix;if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)});obs.observe(el)});</script><script defer="" src="./detalhes.js"></script><script defer="" src="../voznews-accessibilidade.js"></script><script defer="" src="/top10-existing-portals.js"></script><button aria-label="Voltar ao topo" id="voltarTopoMoveis">↑ VOLTAR AO TOPO</button><script>const bt=document.getElementById("voltarTopoMoveis");window.addEventListener("scroll",()=>bt.classList.toggle("show",window.scrollY>700));bt.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));</script><script defer="" src="/leite-materno-2026.js"></script><script defer src="/edicao-2026-11-09.js?v=20261109"></script><script defer src="/edicao-2026-11-07.js?v=20261117b"></script><script id="voznews-layout-piloto-counter">
 (() => {
   const counters = document.querySelector('#voznews-layout-piloto .vnl-counters');
+  if (window.CSS?.registerProperty) {
+    CSS.registerProperty({ name: '--impact-radius', syntax: '<length>', inherits: false, initialValue: '0px' });
+  }
   const format = new Intl.NumberFormat('pt-BR');
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const rise = 5000;
@@ -874,10 +882,74 @@ body{background:#eef3f7}
     return { element, target, number, pieces };
   });
   let animation;
+  let impactPlayed = false;
+  let audio;
+  let noise;
+  const soundButton = document.getElementById('vnl-burst-sound');
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (AudioContext) {
+    soundButton.hidden = false;
+    soundButton.addEventListener('click', async () => {
+      if (soundButton.getAttribute('aria-pressed') === 'true') {
+        soundButton.setAttribute('aria-pressed', 'false');
+        return;
+      }
+      audio ??= new AudioContext();
+      try {
+        await audio.resume();
+      } catch {
+        return;
+      }
+      soundButton.setAttribute('aria-pressed', 'true');
+    });
+  }
+
+  function impact() {
+    const rect = counters.getBoundingClientRect();
+    if (document.hidden || rect.bottom < 0 || rect.top > innerHeight) return;
+    const wave = document.createElement('div');
+    wave.className = 'vnl-impact-wave';
+    wave.setAttribute('aria-hidden', 'true');
+    wave.style.setProperty('--impact-x', `${rect.left + rect.width / 2}px`);
+    wave.style.setProperty('--impact-y', `${rect.top + rect.height / 2}px`);
+    document.body.append(wave);
+    const radius = Math.hypot(innerWidth, innerHeight);
+    const sweep = wave.animate([
+      { '--impact-radius': `${radius}px`, opacity: 0 },
+      { '--impact-radius': '0px', opacity: 0.9, offset: 0.27 },
+      { '--impact-radius': `${radius}px`, opacity: 0 }
+    ], { duration: 680 });
+    sweep.onfinish = () => wave.remove();
+    document.body.animate([
+      { translate: '0 0' }, { translate: '-5px 3px' }, { translate: '5px -3px' },
+      { translate: '-3px 2px' }, { translate: '2px -1px' }, { translate: '0 0' }
+    ], { duration: 390 });
+
+    if (audio?.state !== 'running' || soundButton.getAttribute('aria-pressed') !== 'true') return;
+    if (!noise) {
+      noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.65), audio.sampleRate);
+      const samples = noise.getChannelData(0);
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+    }
+    const time = audio.currentTime;
+    const source = audio.createBufferSource();
+    source.buffer = noise;
+    const filter = audio.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1300, time);
+    filter.frequency.exponentialRampToValueAtTime(100, time + 0.6);
+    const volume = audio.createGain();
+    volume.gain.setValueAtTime(0.72, time);
+    volume.gain.exponentialRampToValueAtTime(0.001, time + 0.64);
+    source.connect(filter).connect(volume).connect(audio.destination);
+    source.start();
+  }
 
   function draw(elapsed) {
     const pulsing = elapsed >= rise && elapsed < pulseEnd;
     const bursting = elapsed >= pulseEnd;
+    if (bursting && !impactPlayed && !motion.matches) impact();
+    impactPlayed = bursting;
     const strength = pulsing ? Math.sin(Math.PI * ((elapsed - rise) % pulse) / pulse) ** 2 : 0;
     const progress = Math.min(1, elapsed / rise);
     counters.classList.toggle('vnl-count-pulse', pulsing);
