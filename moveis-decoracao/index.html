@@ -541,14 +541,14 @@ body{background:#eef3f7}
 @media(prefers-reduced-motion:reduce){#voznews-layout-piloto .vnl-official-logo{animation:none}}
 /* Modelo piloto: desativa só duplicatas na abertura, mantendo todo o restante do acervo no documento */
 #vn-quentes-0612,#vn-institucional-061226,#casas-brasileira-topo,body>header.header{display:none!important}
-#vnl-clara{position:fixed;z-index:9000;right:max(12px,env(safe-area-inset-right));bottom:calc(62px + env(safe-area-inset-bottom));width:140px;display:grid;justify-items:center;gap:3px;padding:7px;border:1px solid #ead39f;border-radius:16px;background:#081f38;color:white;box-shadow:0 6px 22px #132b4c55;text-align:center;font:700 12px/1.15 Arial,sans-serif}
+#vnl-clara{position:fixed;z-index:9000;right:max(12px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:140px;display:grid;justify-items:center;gap:3px;padding:7px;border:1px solid #ead39f;border-radius:16px;background:#081f38;color:white;box-shadow:0 6px 22px #132b4c55;text-align:center;font:700 12px/1.15 Arial,sans-serif}
 #vnl-clara img{width:112px;height:112px;max-width:100%;object-fit:cover;border-radius:50%;border:2px solid #eed28a;display:block}
 #vnl-clara .vnl-clara-cue{color:#ffe29a;display:grid;gap:1px;animation:vnl-clara-point 1.4s ease-in-out infinite alternate}
 #vnl-clara button{border:0;border-radius:8px;background:#f4cb67;color:#17223b;font:800 12px/1.1 Arial,sans-serif;min-height:34px;width:100%;cursor:pointer}
 #vnl-clara button:focus-visible{outline:2px solid white;outline-offset:2px}
 @keyframes vnl-clara-point{to{transform:translateY(2px)}}
 #vnl-clara .vnl-clara-face{position:relative;display:block}
-#vnl-clara .vnl-clara-mouth{position:absolute;top:43.1%;left:47.4%;width:12.1%;height:6%;border-radius:45% 45% 70% 70%;background:#542920;transform:scaleY(var(--clara-mouth,0));transform-origin:center top;transition:transform 45ms linear;opacity:0}
+#vnl-clara .vnl-clara-mouth{position:absolute;inset:2px;background-image:var(--clara-portrait);background-size:100% 100%;mask-image:radial-gradient(ellipse 12% 7% at 54% 45%,#000 30%,transparent 100%);transform:scaleY(calc(1 + var(--clara-mouth,0) * .28));transform-origin:54% 42%;transition:transform 45ms linear;opacity:0;pointer-events:none}
 #vnl-clara.is-speaking .vnl-clara-mouth{opacity:1}
 #vnl-clara .vnl-clara-eye{position:absolute;width:8%;height:3%;background:#c98d73;border-bottom:1px solid #573328;border-radius:50%;transform:scaleY(0);transform-origin:center bottom}
 #vnl-clara .vnl-clara-eye-left{left:40%;top:31%}
@@ -951,6 +951,7 @@ body{background:#eef3f7}
   }
 
   const clara = document.getElementById('vnl-clara');
+  clara.style.setProperty('--clara-portrait', `url("${clara.querySelector('img').src}")`);
   const mouthLevels = '000099999999969999884000099896999699999709808997560026999959983008999979988991999700999996899969996099948950000000000000000000099909992999964000009986996999979998992399997000000099799939999099900996000000009709993799889967999999999998997899999900999799999999942799997995000899999909939779859999999954996969996659209307999810059799999990039999994580998399407999999999981200000000009992999999889929009990009999999989940000162999978999999990999900799900740000049999999941990399995089600960998430000000000093989978997242000000000934999799005998500000';
   let faceFrame;
 
