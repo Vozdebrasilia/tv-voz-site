@@ -551,7 +551,7 @@ body{background:#eef3f7}
 <div class="vnl-asides"><a class="vnl-small" href="#pc-guia"><img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&amp;fit=crop&amp;w=400" alt="Sala decorada"><div><strong>Ambientes e decoração: tendências para o morar</strong><span>Reportagem e tendências</span></div></a><a class="vnl-small" href="#pc-guia"><img src="https://images.unsplash.com/photo-1631679706909-1844bbd07221?auto=format&amp;fit=crop&amp;w=400" alt="Quarto e cama arrumada"><div><strong>Cama, mesa e banho: conforto e qualidade</strong><span>Guia da vertical</span></div></a><a class="vnl-small" href="#anuncio-coreto-final"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&amp;fit=crop&amp;w=400" alt="Escritório corporativo"><div><strong>Escritórios com design e ergonomia</strong><span>Mercado corporativo</span></div></a></div>
 <aside class="vnl-merchant"><span class="vnl-flag">OFERECIMENTO</span><img src="https://www.acasabrasileira.com.br/arquivos/logo.png?v=638031787613630000" alt="A Casa Brasileira: logomarca oficial"><b>Variedade para sua casa e seus ambientes</b><a href="https://www.acasabrasileira.com.br/" target="_blank" rel="noopener sponsored">Encontre uma loja</a></aside></div>
 <div class="vnl-lineone">
-<section class="vnl-card"><div class="vnl-counter-heading"><h2>Nossos números</h2><button type="button" id="vnl-burst-sound" aria-pressed="false" hidden>Som da explosão</button></div><div class="vnl-counters" aria-label="Indicadores de alcance informados pelo grupo"><div class="vnl-counter"><strong data-vnl-count="200">0</strong><small>milhões de visualizações por mês</small></div><div class="vnl-counter"><strong data-vnl-count="7">0</strong><small>milhões de visualizações por dia</small></div><div class="vnl-counter"><strong data-vnl-count="260">0</strong><small>mil+ no Instagram</small></div><div class="vnl-counter"><strong data-vnl-count="10">0</strong><small>mil horas</small></div><div class="vnl-counter"><strong data-vnl-count="1000">0</strong><small>+ entrevistas</small></div></div><div class="vnl-note">Indicadores institucionais divulgados pelo grupo, não contador em tempo real.</div></section>
+<section class="vnl-card"><div class="vnl-counter-heading"><h2>Nossos números</h2><button type="button" id="vnl-burst-sound" aria-pressed="false" hidden>Som da página</button></div><div class="vnl-counters" aria-label="Indicadores de alcance informados pelo grupo"><div class="vnl-counter"><strong data-vnl-count="200">0</strong><small>milhões de visualizações por mês</small></div><div class="vnl-counter"><strong data-vnl-count="7">0</strong><small>milhões de visualizações por dia</small></div><div class="vnl-counter"><strong data-vnl-count="260">0</strong><small>mil+ no Instagram</small></div><div class="vnl-counter"><strong data-vnl-count="10">0</strong><small>mil horas</small></div><div class="vnl-counter"><strong data-vnl-count="1000">0</strong><small>+ entrevistas</small></div></div><div class="vnl-note">Indicadores institucionais divulgados pelo grupo, não contador em tempo real.</div></section>
 <a class="vnl-card vnl-anuario" href="/almanaque-anuario-25/"><img src="/assets/anuario-25-casal-original.svg" alt="Casal apresentando o Anuário Brasileiro 25ª edição"><div><strong>Anuário Brasileiro 25</strong><p>Uma edição histórica. Conheça e participe.</p><span class="vnl-pill">Explore a 25ª edição</span></div></a></div>
 <div class="vnl-linetwo">
 <a class="vnl-linkcard" href="https://www.xelvya.com/" target="_blank" rel="noopener"><img src="https://www.vozdebrasilia.com.br/marcas/xelvya.webp" alt="Marca institucional oficial XELVYA AI"><span>Inteligência artificial em português</span><span class="vnl-pill">Experimente a Xelvya</span></a>
@@ -887,20 +887,50 @@ body{background:#eef3f7}
   let noise;
   const soundButton = document.getElementById('vnl-burst-sound');
   const AudioContext = window.AudioContext || window.webkitAudioContext;
-  if (AudioContext) {
-    soundButton.hidden = false;
-    soundButton.addEventListener('click', async () => {
-      if (soundButton.getAttribute('aria-pressed') === 'true') {
-        soundButton.setAttribute('aria-pressed', 'false');
-        return;
-      }
+  const speech = window.speechSynthesis;
+  let greeted = false;
+
+  function enableAudio() {
+    if (AudioContext) {
       audio ??= new AudioContext();
-      try {
-        await audio.resume();
-      } catch {
-        return;
+      audio.resume().catch(() => {});
+    }
+
+    if (!greeted && speech && window.SpeechSynthesisUtterance) {
+      const greeting = new SpeechSynthesisUtterance(
+        'Você chegou ao portal de móveis e decoração. Aqui, você encontra tudo o que procura em primeira mão.'
+      );
+      greeting.lang = 'pt-BR';
+      const voice = speech.getVoices().find(voice => voice.lang.replace('_', '-').toLowerCase() === 'pt-br');
+      if (voice) greeting.voice = voice;
+      greeting.rate = 0.96;
+      greeted = true;
+      speech.speak(greeting);
+    }
+  }
+
+  if (AudioContext || speech) {
+    soundButton.hidden = false;
+    soundButton.setAttribute('aria-pressed', 'true');
+
+    function handleFirstInteraction(event) {
+      if (event.target === soundButton) return;
+      document.removeEventListener('click', handleFirstInteraction);
+      document.removeEventListener('keydown', handleFirstInteraction);
+      if (soundButton.getAttribute('aria-pressed') === 'true') enableAudio();
+    }
+
+    document.addEventListener('click', handleFirstInteraction);
+    document.addEventListener('keydown', handleFirstInteraction);
+    soundButton.addEventListener('click', () => {
+      const enabled = soundButton.getAttribute('aria-pressed') !== 'true';
+      soundButton.setAttribute('aria-pressed', String(enabled));
+      if (enabled) {
+        enableAudio();
+      } else {
+        speech?.cancel();
+        audio?.suspend().catch(() => {});
       }
-      soundButton.setAttribute('aria-pressed', 'true');
     });
   }
 
