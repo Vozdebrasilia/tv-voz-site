@@ -841,39 +841,43 @@ body{background:#eef3f7}
     element, target: Number(element.dataset.vnlCount)
   }));
   const format = new Intl.NumberFormat('pt-BR');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const riseDuration = 1250;
+  const pulseDuration = 420;
+  const cycleDuration = riseDuration + 3 * pulseDuration;
   let animation;
 
-  function render(progress) {
+  function render(progress, scale) {
     for (const { element, target } of values) {
       element.textContent = format.format(Math.round(target * progress));
+      element.style.transform = scale === 1 ? '' : `scale(${scale})`;
     }
   }
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    render(1);
-    return;
-  }
-
-  function animate() {
+  function start() {
     cancelAnimationFrame(animation);
-    render(0);
-    let start;
+    if (motion.matches) {
+      render(1, 1);
+      return;
+    }
+
+    render(0, 1);
+    let startTime;
     function frame(time) {
-      start ??= time;
-      const progress = Math.min(1, (time - start) / 1250);
-      render(1 - (1 - progress) ** 1.5);
-      if (progress < 1) animation = requestAnimationFrame(frame);
+      startTime ??= time;
+      const elapsed = (time - startTime) % cycleDuration;
+      if (elapsed < riseDuration) {
+        render(1 - (1 - elapsed / riseDuration) ** 1.5, 1);
+      } else {
+        const pulse = ((elapsed - riseDuration) % pulseDuration) / pulseDuration;
+        render(1, 1 + 0.27 * Math.sin(Math.PI * pulse) ** 2);
+      }
+      animation = requestAnimationFrame(frame);
     }
     animation = requestAnimationFrame(frame);
   }
 
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) animate();
-    });
-    observer.observe(counters);
-  } else {
-    animate();
-  }
+  motion.addEventListener('change', start);
+  start();
 })();
 </script></body></html>
