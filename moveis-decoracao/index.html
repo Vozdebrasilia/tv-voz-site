@@ -927,7 +927,7 @@ body{background:#eef3f7}
 
     if (audio?.state !== 'running' || soundButton.getAttribute('aria-pressed') !== 'true') return;
     if (!noise) {
-      noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.65), audio.sampleRate);
+      noise = audio.createBuffer(1, Math.floor(audio.sampleRate * 1.45), audio.sampleRate);
       const samples = noise.getChannelData(0);
       for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
     }
@@ -936,13 +936,37 @@ body{background:#eef3f7}
     source.buffer = noise;
     const filter = audio.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1300, time);
-    filter.frequency.exponentialRampToValueAtTime(100, time + 0.6);
+    filter.frequency.setValueAtTime(3500, time);
+    filter.frequency.exponentialRampToValueAtTime(180, time + 1.35);
     const volume = audio.createGain();
-    volume.gain.setValueAtTime(0.72, time);
-    volume.gain.exponentialRampToValueAtTime(0.001, time + 0.64);
-    source.connect(filter).connect(volume).connect(audio.destination);
-    source.start();
+    volume.gain.setValueAtTime(0.96, time);
+    volume.gain.exponentialRampToValueAtTime(0.23, time + 0.22);
+    volume.gain.exponentialRampToValueAtTime(0.001, time + 1.42);
+
+    const limiter = audio.createDynamicsCompressor();
+    limiter.threshold.value = -8;
+    limiter.ratio.value = 12;
+    limiter.attack.value = 0.002;
+    limiter.connect(audio.destination);
+    source.connect(filter).connect(volume).connect(limiter);
+
+    // Two descending tones give the blast weight on both speakers and headphones.
+    for (const [frequency, end, peak] of [[145, 46, 0.55], [250, 78, 0.28]]) {
+      const tone = audio.createOscillator();
+      tone.type = 'triangle';
+      tone.frequency.setValueAtTime(frequency, time);
+      tone.frequency.exponentialRampToValueAtTime(end, time + 0.65);
+      const depth = audio.createGain();
+      depth.gain.setValueAtTime(0, time);
+      depth.gain.linearRampToValueAtTime(peak, time + 0.012);
+      depth.gain.exponentialRampToValueAtTime(0.001, time + 1.35);
+      tone.connect(depth).connect(limiter);
+      tone.start(time);
+      tone.stop(time + 1.4);
+    }
+
+    source.onended = () => limiter.disconnect();
+    source.start(time);
   }
 
   function draw(elapsed) {
