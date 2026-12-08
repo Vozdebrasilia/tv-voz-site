@@ -64,3 +64,10 @@ if(hero && hero.nextSibling) anchor.insertBefore(s,hero.nextSibling);
 else if(hero) anchor.appendChild(s);
 else anchor.insertBefore(s,anchor.firstChild);}catch(e){}}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run);else run();})();
+
+// Carrega a edição de 8 de dezembro nas páginas do Voz News.
+(() => {
+  const edition = document.createElement('script');
+  edition.src = '/edicao-2026-12-08.js';
+  document.head.append(edition);
+})();
