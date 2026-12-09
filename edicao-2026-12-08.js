@@ -113,7 +113,7 @@
 ];
   const route = location.pathname.replace(/^\/+|\/+$/g, '');
   const isHome = ['', 'index.html'].includes(route);
-  const selected = isHome ? [stories[2],stories[5],stories[10],...stories.filter((_,i)=>![2,5,10].includes(i))] : stories.filter(item => item.slug === route.replace(/\/index\.html$/, ''));
+  const selected = isHome ? [stories[19],stories[17],...stories.slice(11).filter(item => item !== stories[19] && item !== stories[17]),...stories.slice(0,11).filter(item => item !== stories[6])] : [...stories.slice(11),...stories.slice(0,11).filter(item => item !== stories[6])].filter(item => item.slug === route.replace(/\/index\.html$/, ''));
   if (!selected.length || document.getElementById('voznews-edicao-20261208')) return;
   const section = document.createElement('section');
   section.id = 'voznews-edicao-20261208';
@@ -134,7 +134,7 @@
     const article = node('article');
     const photo = node('img');
     photo.src = story.image;
-    photo.alt = 'Imagem ilustrativa da editoria ' + story.category;
+    photo.alt = story.href === '/noticias/concerto-bandolins-brasilia-sesi-lab.html' ? 'Orquestra de Bandolins de Brasília, por Gabriel Migão' : 'Imagem ilustrativa da editoria ' + story.category;
     photo.loading = 'lazy';
     photo.addEventListener('error', () => { photo.src = '/logo-voznews-oficial.png'; }, { once: true });
     const body = node('div');
@@ -143,7 +143,11 @@
     body.append(node('h3', story.title), node('p', story.lead));
     const details = node('details');
     details.append(node('summary','Leia mais'),node('p',story.context),node('small','Apuração: '+story.source+'. Imagem ilustrativa.'));
-    body.append(details);
+    if (story.href) {
+      const link = node('a',story.href === '/noticias/concerto-bandolins-brasilia-sesi-lab.html' ? 'Leia a reportagem e veja o serviço' : 'Leia a matéria');
+      link.href = story.href;
+      body.append(link);
+    } else body.append(details);
     article.append(photo,body);
     grid.append(article);
   }
@@ -282,6 +286,126 @@
     "lead": "O seminário Governo do Povo chega ao segundo dia nesta quarta-feira, no Centro Internacional de Convenções do Brasil. A programação reúne representantes do governo federal e da sociedade civil em Brasília.",
     "context": "A agenda discute mecanismos para a participação de cidadãos e organizações na formulação de políticas públicas.",
     "image": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Brasilia_DF_Brasil_-_C%C3%A2mara_legislativa_-_panoramio.jpg"
+  },
+  {
+    "slug": "energia",
+    "category": "Energia",
+    "title": "Dezembro tem bandeira verde na conta de luz",
+    "date": "27/11",
+    "source": "ANEEL",
+    "lead": "As contas de energia de dezembro de 2026 ficam sem cobrança adicional de bandeira tarifária. A ANEEL anunciou a decisão em 27 de novembro, diante das condições de geração no país.",
+    "context": "A bandeira vale para o mês de consumo. O valor final da fatura continua a depender de quantos quilowatts-hora foram usados, da tarifa da distribuidora e dos tributos.",
+    "image": "https://www.gov.br/mme/pt-br/assuntos/noticias/dezembro-26/com-alta-competitividade-leilao-de-baterias-contrata-3-gw-e-garante-r-20-bilhoes-em-investimentos/banner-portal-6.png/@@images/cf2a151d-a724-4718-865a-599bb86741c0.png",
+    "url": "https://www.gov.br/aneel/pt-br/assuntos/noticias/2026/dezembro-tera-bandeira-tarifaria-verde",
+    "href": "/noticias/09-12-2026-energia.html"
+  },
+  {
+    "slug": "moveis-decoracao",
+    "category": "Casa, Móveis e Decoração",
+    "title": "Botucatu encerra nesta quarta as inscrições para 63 apartamentos",
+    "date": "08/12",
+    "source": "Prefeitura de Botucatu",
+    "lead": "Famílias de baixa renda têm até esta quarta-feira, 9 de dezembro, para se inscrever na seleção do Residencial Haway, no bairro Recreio do Havaí. As 63 unidades integram a Faixa 1 do Minha Casa, Minha Vida.",
+    "context": "O cadastro é gratuito e deve ser feito pelo Censo Habitacional no portal da prefeitura, com a conta Gov.br. A prefeitura anunciou que o sistema será suspenso temporariamente a partir de quinta-feira.",
+    "image": "/assets/verticais-2026-10/casa.jpg",
+    "url": "https://botucatu.sp.gov.br/noticia/5660/inscricoes-para-63-novas-moradias-terminam-amanha-9-prefeitura-reforca-importancia-de-manter-o-censo-habitacional-atualizado/",
+    "href": "/noticias/09-12-2026-moveis-decoracao.html"
+  },
+  {
+    "slug": "poder-justica-cidadania",
+    "category": "Poder, Justiça e Cidadania",
+    "title": "Medida provisória separa Justiça e Segurança Pública",
+    "date": "04/12",
+    "source": "Casa Civil",
+    "lead": "A medida provisória publicada em 4 de dezembro reorganiza a estrutura do Executivo federal. O novo Ministério da Segurança Pública passa a concentrar a coordenação das políticas federais da área.",
+    "context": "Com a divisão, a pasta que reunia as duas áreas passa a se chamar Ministério da Justiça. A mudança interessa a quem acompanha a atribuição de cada órgão na execução das políticas públicas.",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/3/3d/Brasilia_DF_Brasil_-_C%C3%A2mara_legislativa_-_panoramio.jpg",
+    "url": "https://www.gov.br/casacivil/pt-br/assuntos/noticias/2026/dezembro",
+    "href": "/noticias/09-12-2026-poder-justica-cidadania.html"
+  },
+  {
+    "slug": "mobilidade",
+    "category": "Mobilidade, Aviação e Transportes",
+    "title": "Concessão de Guarulhos passa a reunir 12 aeroportos regionais",
+    "date": "07/12",
+    "source": "Ministério de Portos e Aeroportos",
+    "lead": "A GRU Airport apresentou em Guarulhos os 12 aeroportos regionais incorporados à sua concessão pelo programa AmpliAR. O ministro de Portos e Aeroportos participou do encontro de segunda-feira, 7 de dezembro.",
+    "context": "A incorporação foi formalizada em abril pelo Termo Aditivo 12/2026. A apresentação de dezembro trata da nova rede administrada pela concessionária.",
+    "image": "/assets/verticais-2026-10-v2/mobilidade.jpg",
+    "url": "https://www.gov.br/portos-e-aeroportos/pt-br/assuntos/noticias/2026/12/tome-franca-participa-de-apresentacao-dos-12-aeroportos-regionais-incorporados-a-concessao-da-gru",
+    "href": "/noticias/09-12-2026-mobilidade.html"
+  },
+  {
+    "slug": "tecnologia-ia-midia",
+    "category": "Tecnologia, IA e Mídia",
+    "title": "Webinário debate como identificar racismo algorítmico no SUS",
+    "date": "08/12",
+    "source": "Ministério da Saúde",
+    "lead": "O projeto Saúde Digital sem Racismo será lançado em webinário nesta quinta-feira, 10 de dezembro, às 17h. A iniciativa aproxima gestores, pesquisadores e sociedade civil para discutir desigualdades nas tecnologias usadas na saúde.",
+    "context": "O encontro põe em discussão como dados e sistemas digitais podem reproduzir desigualdades raciais e quais estratégias podem orientar quem desenvolve e utiliza essas ferramentas.",
+    "image": "/assets/verticais-2026-10-v2/tecnologia.jpg",
+    "url": "https://www.gov.br/saude/pt-br/assuntos/noticias/2026/dezembro/",
+    "href": "/noticias/09-12-2026-tecnologia-ia-midia.html"
+  },
+  {
+    "slug": "saude-beleza",
+    "category": "Saúde e Bem-Estar",
+    "title": "Conselho de Saúde homenageia dirigente da luta contra a hanseníase",
+    "date": "08/12",
+    "source": "Conselho Nacional de Saúde",
+    "lead": "O Conselho Nacional de Saúde marcou para esta quarta, dia 9, às 17h30, em Brasília, a entrega da Comenda Zilda Arns a Artur Custódio Moreira de Sousa, dirigente do movimento Morhan.",
+    "context": "A homenagem integra a última reunião ordinária do ano. Os trabalhos seguem até sexta-feira no Ministério da Saúde, com transmissão pelo canal do conselho no YouTube.",
+    "image": "/assets/verticais-2026-10-v2/saude.jpg",
+    "url": "https://www.gov.br/conselho-nacional-de-saude/pt-br/assuntos/noticias/2026/dezembro/cns-debate-complexo-industrial-da-saude-direitos-humanos-e-enfrentamento-ao-hiv-aids",
+    "href": "/noticias/09-12-2026-saude-beleza.html"
+  },
+  {
+    "slug": "economia-negocios-consumo",
+    "category": "Economia, Negócios e Consumo",
+    "title": "Produção industrial cai em nove dos 15 locais pesquisados em outubro",
+    "date": "09/12",
+    "source": "IBGE, com dados divulgados pelo Estadão Conteúdo",
+    "lead": "A indústria perdeu ritmo em nove dos 15 locais acompanhados pelo IBGE na comparação entre outubro e setembro. O resultado regional foi divulgado nesta quarta-feira, 9 de dezembro.",
+    "context": "Na média nacional, a produção caiu 0,2% no mesmo intervalo. A comparação mensal mostra como o desempenho do setor se distribuiu pelo país.",
+    "image": "/assets/verticais-2026-10/economia.jpg",
+    "url": "https://economia.uol.com.br/noticias/estadao-conteudo/2026/12/09/ibge-producao-industrial-recua-em-9-dos-15-locais-pesquisados-em-outubro-ante-setembro.htm",
+    "href": "/noticias/09-12-2026-economia-negocios-consumo.html"
+  },
+  {
+    "slug": "gastronomia",
+    "category": "Turismo, Hotelaria e Gastronomia",
+    "title": "Em Curitiba, 21 endereços servem receitas especiais de Natal",
+    "date": "08/12",
+    "source": "Prefeitura de Curitiba",
+    "lead": "Restaurantes, bares e confeitarias de Curitiba participam até 30 de dezembro da segunda edição do Sabores de Natal. O circuito reúne 21 estabelecimentos, com pratos e sobremesas criados para a temporada.",
+    "context": "Entre as opções divulgadas pela prefeitura estão pavlova com amarena e pizza de panetone. A lista oficial reúne os endereços participantes para quem quiser combinar uma refeição com os passeios de fim de ano.",
+    "image": "/assets/verticais-2026-10/turismo.jpg",
+    "url": "https://www.curitiba.pr.gov.br/noticias/curitiba-recebe-a-2-edicao-do-sabores-de-natal-com-receitas-especiais-da-epoca/86342",
+    "href": "/noticias/09-12-2026-gastronomia.html"
+  },
+  {
+    "slug": "educacao-carreiras-cultura",
+    "category": "Educação, Carreiras e Cultura",
+    "title": "Orquestra de Bandolins de Brasília celebra dois séculos do instrumento no Brasil",
+    "date": "09/12",
+    "source": "Assessoria da Orquestra de Bandolins de Brasília",
+    "lead": "Vivaldi, Ernesto Nazareth e Jacob do Bandolim entram no mesmo programa neste domingo, 13 de dezembro. Às 17h, a Orquestra de Bandolins de Brasília apresenta o concerto gratuito “200 Anos do Bandolim no Brasil” no SESI Lab, na capital federal.",
+    "context": "Fernando Duarte assina a direção musical, os arranjos e a regência. Os 20 músicos distribuem-se entre bandolins de oito e dez cordas e bandolas. O repertório passa também por Mozart e Hamilton de Holanda.",
+    "image": "/assets/orquestra-bandolins-gabriel-migao.webp",
+    "url": "",
+    "href": "/noticias/concerto-bandolins-brasilia-sesi-lab.html"
+  },
+  {
+    "slug": "estilo-esporte-experiencias",
+    "category": "Estilo, Esporte e Experiências",
+    "title": "Cuiabá adia início dos Jogos dos Servidores para 14 de dezembro",
+    "date": "07/12",
+    "source": "Prefeitura de Cuiabá",
+    "lead": "A abertura das competições municipais, inicialmente prevista para o dia 7, passou para segunda-feira, 14 de dezembro. A prefeitura anunciou a alteração depois de receber pedidos das equipes e de seus dirigentes.",
+    "context": "A mudança levou em conta o feriado de Nossa Senhora da Conceição, em 8 de dezembro. Para quem vai participar ou acompanhar os jogos, a nova referência para o início da competição é o dia 14.",
+    "image": "/assets/verticais-2026-10-v2/estilo.jpg",
+    "url": "https://cuiaba.mt.gov.br/noticias/jogos-dos-servidores-sao-adiados-e-comecam-no-dia-14-de-dezembro",
+    "href": "/noticias/09-12-2026-estilo-esporte-experiencias.html"
   }
 ];
   const route = location.pathname.replace(/^\/+|\/+$/g, '');
