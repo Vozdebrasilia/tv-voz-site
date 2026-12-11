@@ -1,4 +1,6 @@
 {
+  "buildCommand": "node scripts/incluir-campanha-gdf.cjs",
+  "outputDirectory": ".",
   "cleanUrls": false,
   "trailingSlash": false,
   "redirects": [
