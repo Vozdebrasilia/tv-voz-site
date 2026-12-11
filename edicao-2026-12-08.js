@@ -168,9 +168,9 @@
     #voznews-edicao-20261208 details p{margin-top:8px}
   `);
   section.prepend(css);
-  const anchor = route.startsWith('moveis-decoracao')
+  const anchor = document.getElementById('voz-edicao-1112') || (route.startsWith('moveis-decoracao')
     ? document.getElementById('voznews-layout-piloto')
-    : document.querySelector('header');
+    : document.querySelector('header'));
   if (anchor) anchor.after(section);
   else document.body.prepend(section);
 })();
@@ -461,9 +461,9 @@
     #voznews-edicao-20261209 details p{margin-top:8px}
   `);
   section.prepend(css);
-  const anchor = route.startsWith('moveis-decoracao')
+  const anchor = document.getElementById('voz-edicao-1112') || (route.startsWith('moveis-decoracao')
     ? document.getElementById('voznews-layout-piloto')
-    : document.querySelector('header');
+    : document.querySelector('header'));
   if (anchor) anchor.after(section);
   else document.body.prepend(section);
 })();
