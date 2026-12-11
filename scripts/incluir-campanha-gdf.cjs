@@ -8,7 +8,9 @@ function visit(dir) {
     if (item.isDirectory()) visit(file);
     else if (item.isFile() && /\.html?$/i.test(item.name)) {
       const html = fs.readFileSync(file, 'utf8');
-      if (!html.includes(tag) && /<body\b[^>]*>/i.test(html)) fs.writeFileSync(file, html.replace(/<body\b[^>]*>/i, body => body + tag));
+      const clean = html.replace(/<script\b[^>]*\bsrc=["'](?:\/|\.\/)?leite-materno-2026\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi, '');
+      const output = clean.includes(tag) ? clean : clean.replace(/<body\b[^>]*>/i, body => body + tag);
+      if (output !== html) fs.writeFileSync(file, output);
     }
   }
 }
