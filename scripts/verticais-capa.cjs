@@ -152,5 +152,16 @@ h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header+css+'<div class="vn-casa
 h=h.replace(/<nav id="vn-other-verticals"[\s\S]*?<\/nav>/,'');
 h=h.replace(/<section id="vn-vertical-front"[\s\S]*?<\/section>/,m=>m+planalto+'<div class="vn-side-commercial vn-client-rails">'+mm+bontempo+'</div>');
 if(!h.includes('id="vn-casa-entrevistas"')||!h.includes('id="vn-viva"')||!h.includes('CONHEÇA AS OUTRAS 9'))throw Error('Abertura Casa incompleta');
-fs.writeFileSync(f,h);console.log('Casa: capa padrão, VIVA, parceiros e entrevistas do acervo.');
+// Retira a nova abertura de dentro do contêiner piloto oculto.
+const pilot=h.indexOf('<div id="voznews-layout-piloto">');
+const head=h.indexOf('<header class="site-header vn-masthead-20261213">',pilot);
+const rail=h.indexOf('<div class="vn-side-commercial vn-client-rails">',head);
+const railEnd=h.indexOf('</a></div>',rail)+10;
+if(pilot<0||head<pilot||rail<head||railEnd<rail)throw Error('Não foi possível separar abertura nova do piloto');
+const opening=h.slice(head,railEnd);
+h=h.slice(0,head)+h.slice(railEnd);
+h=h.slice(0,pilot)+opening+h.slice(pilot);
+// Remove a antiga apresentadora para impedir qualquer sobreposição ou reprodução.
+h=h.replace(/<aside id="vnl-clara"[^>]*>[\s\S]*?<\/aside>/,'');
+fs.writeFileSync(f,h);console.log('Casa: abertura visível fora do piloto antigo, VIVA e parceiros.');
 })();
