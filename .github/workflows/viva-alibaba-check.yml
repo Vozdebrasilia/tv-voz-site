@@ -20,12 +20,12 @@ jobs:
           key = os.environ.get("DASHSCOPE_API_KEY", "")
           if not key:
               raise SystemExit("Secret DASHSCOPE_API_KEY indisponivel.")
-          url = "https://dashscope.aliyuncs.com/api/v1/tasks"
-          req = urllib.request.Request(url, headers={"Authorization":"Bearer "+key})
+          url = "https://ws-irdax25gq42k93ss.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/image2video/face-detect"
+          req = urllib.request.Request(url, data=json.dumps({"model":"wan2.2-s2v-detect","input":{}}).encode(), headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
           try:
               with urllib.request.urlopen(req, timeout=30) as r:
                   print("Alibaba HTTP", r.status)
-                  print("Conexao autenticada; nenhum video solicitado.")
+                  print("Resposta recebida; nenhum video solicitado.")
           except urllib.error.HTTPError as e:
               print("Alibaba HTTP", e.code)
               try:
@@ -34,5 +34,8 @@ jobs:
                       print("Codigo da API:",code)
               except Exception:
                   pass
-              raise SystemExit("Teste sem geracao de video nao confirmado.")
+              if e.code == 400:
+                  print("Endpoint respondeu com validacao de parametros; nenhum video solicitado.")
+              else:
+                  raise SystemExit("Teste sem geracao de video nao confirmado.")
           PY
