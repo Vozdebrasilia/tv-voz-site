@@ -495,3 +495,93 @@ fs.writeFileSync(file,h);
  fs.writeFileSync(file,openVerticalLinks(h));
  console.log('Saúde: padrão Voz News, VIVA no alto à direita, régua, oito entrevistas, fotos sem repetição e guia preservados');
  })();
+
+// Padronização das três últimas verticais; voz local temática e cabeçalho compartilhado.
+(function applyFinalThree(){
+ const configs=[{"route":"gastronomia","title":"Turismo, Hotelaria e Gastronomia","intro":"Olá! Eu sou a VIVA. Bem-vindo à vertical Turismo, Hotelaria e Gastronomia do Voz News Brasil. Descubra destinos em Brasília, no Brasil e no mundo, hotéis, restaurantes, pesqueiros, lazer rural e experiências gastronômicas. Confira as entrevistas de Paulo Fayad com Patrícia Calmon, da Pastelaria Viçosa, Teruo Fujioka e Paulo Octávio. Explore nosso guia de turismo, as vitrines de hotéis e restaurantes e as notícias do setor. Conheça marcas e serviços que ajudam a planejar sua próxima viagem. Voz News Brasil, quarenta anos de comunicação da TV Voz de Brasília.","summary":"Destinos, hotéis, gastronomia, lazer e experiências para descobrir Brasília, o Brasil e o mundo.","links":[["Destinos","#guia-turismo"],["Hotéis","#vitrine-hoteleira"],["Restaurantes","#buscar"],["Pesqueiros","#entre-lagos"],["Vídeos","#videos"]],"people":[["Patrícia Calmon","Pastelaria Viçosa · Gastronomia","4iik1LIzZuE"],["Teruo Fujioka","Empreendedorismo","xIN7omCOUfU"],["Paulo Octávio","Brasília e negócios","m8s4ajix3vA"]],"brands":[["Accor","https://all.accor.com","Hotelaria","photo-1566073771259-6a8506099945"],["CVC","https://www.cvc.com.br","Viagens e destinos","photo-1488646953014-85cb44e25828"],["Outback","https://www.outback.com.br","Gastronomia","photo-1517248135467-4c7edcad34c4"],["LATAM","https://www.latamairlines.com/br/pt","Conexões aéreas","photo-1436491865332-7a61a109cc05"]],"required":["guia-turismo","vitrine-hoteleira","buscar","videos"]},{"route":"educacao-carreiras-cultura","title":"Educação, Carreiras e Cultura","intro":"Olá! Eu sou a VIVA. Bem-vindo à vertical Educação, Carreiras e Cultura do Voz News Brasil. Aqui você acompanha escolas, universidades, formação profissional, oportunidades de carreira, ciência, arte e cultura. Assista às entrevistas de Paulo Fayad com Andreza Bentes, da Kumon, Walter Eustáquio, do Mackenzie Brasília, Milton Ribeiro, então ministro da Educação, e Bartolomeu Rodrigues, ex-secretário de Cultura e Economia Criativa. Conheça instituições de ensino, cursos, reportagens e oportunidades para desenvolver seu futuro. Voz News Brasil, quarenta anos de comunicação da TV Voz de Brasília.","summary":"Ensino, formação profissional, oportunidades, cultura e conhecimento para todas as idades.","links":[["Educação particular","#especial-educacao-particular"],["Oportunidades","#oportunidades"],["Editorias","#editorias"]],"people":[["Andreza Bentes","Kumon · Educação complementar","mFX7ZEVbjrI"],["Walter Eustáquio","Mackenzie Brasília · Educação","QoeCdAx0_fo"],["Milton Ribeiro","Ministro da Educação à época da entrevista","q_fQM2kDYIE"],["Bartolomeu Rodrigues","Secretário de Cultura e Economia Criativa à época","o9oivqCLG08"]],"brands":[["Senac","https://www.senac.br","Formação profissional","photo-1523050854058-8df90110c9f1"],["Senai","https://www.portaldaindustria.com.br/senai/","Qualificação para a indústria","photo-1503676260728-1c00da094a0b"],["FGV","https://portal.fgv.br","Conhecimento e gestão","photo-1491841550275-ad7854e35ca6"],["Mackenzie","https://www.mackenzie.br","Educação e oportunidades","photo-1523240795612-9a054b0db644"]],"required":["especial-educacao-particular","oportunidades","editorias"]},{"route":"estilo-esporte-experiencias","title":"Estilo, Esporte e Experiências","intro":"Olá! Eu sou a VIVA. Bem-vindo à vertical Estilo, Esporte e Experiências do Voz News Brasil. Aqui você acompanha esportes, corridas, eventos, moda, bem-estar, lazer, universo pet e experiências que inspiram. Confira as entrevistas do jornalista Paulo Fayad com o doutor Julian Machado, sobre saúde e movimento, Patrícia Calmon, empresária da Pastelaria Viçosa, e Fernando Rabelo, da Coreto Móveis. Conheça a agenda de eventos, as novidades das marcas esportivas e as oportunidades de lazer. Voz News Brasil, quarenta anos de comunicação da TV Voz de Brasília.","summary":"Esporte, estilo de vida, eventos, moda, lazer e experiências para toda a família.","links":[["Eventos","/estilo-esporte-experiencias/eventos.html"],["Corridas","/estilo-esporte-experiencias/corridas.html"],["Editorias","#editorias"],["Empresas","#pesquisa-empresas"]],"people":[["Dr. Julian Machado","Ortopedia · Saúde e movimento","W38MqDRffaI"],["Patrícia Calmon","Empreendedorismo e experiência do cliente","4iik1LIzZuE"],["Fernando Rabelo","Design e estilo corporativo · Coreto","b5t8TEEJdiU"]],"brands":[["Nike","https://www.nike.com.br","Movimento e desempenho","photo-1517836357463-d25dfeac3438"],["Adidas","https://www.adidas.com.br","Esporte e estilo","photo-1526676037777-05a232554f77"],["Decathlon","https://www.decathlon.com.br","Equipamentos esportivos","photo-1461896836934-ffe607ba8211"],["Centauro","https://www.centauro.com.br","Viva o esporte","photo-1530549387789-4c1017266635"]],"required":["editorias"]}];
+ const block=re=>{const m=home.match(re);if(!m)throw Error('Padrão de capa ausente '+re);return m[0]};
+ const casa=fs.readFileSync('moveis-decoracao/index.html','utf8');
+ const cssMatch=casa.match(/<style id="vn-casa-home-layout">[\s\S]*?<\/style>/);if(!cssMatch)throw Error('Padrão Casa ausente');
+ const css=cssMatch[0].replace(/vn-casa/g,'vn-final').replace(/#vn-final-entrevistas \.vn-final-grid/g,'#vn-final-entrevistas .vn-final-grid').replace(/#vn-final-entrevistas \.vn-final-copy/g,'#vn-final-entrevistas .vn-final-copy')+`<style>
+ 
+ 
+ @media(max-width:650px){}
+ 
+ #vn-final-brands{width:min(1230px,96%);margin:20px auto;background:#0b2139;color:white;border:1px solid #d4af37;border-radius:14px;padding:18px;font:15px Arial,sans-serif}
+ #vn-final-brands h2{color:#f6d476;margin:0 0 12px}#vn-final-brands .brand-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #vn-final-brands a{display:flex;flex-direction:column;gap:9px;padding:14px;text-decoration:none;background:#14334e;color:white;border:1px solid #b79b54;border-radius:10px}
+ #vn-final-brands .brand-logo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;background:white;color:#123650;padding:10px;border-radius:6px;font-size:18px;font-weight:bold}
+ #vn-final-brands img{width:34px;height:34px;object-fit:contain}#vn-final-brands b{color:#f7da87}#vn-final-brands small{display:block;color:#c8d6e5;margin-top:12px}
+ #vn-viva{display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#vn-viva .vn-final-intro{flex:1 1 300px;max-width:820px;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:16px;color:#fff;font:15px/1.5 Arial;text-align:left}
+ #vn-viva .vn-final-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}#vn-viva .viva-dialog{width:min(100%,440px);max-width:100%;order:2}#vn-viva .viva-dialog>p{display:block!important;text-align:left}#vn-viva .viva-dialog>details{display:block!important;text-align:left}
+ @media(max-width:700px){#vn-final-brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vn-viva .vn-final-intro{flex-basis:100%}}
+
+ #vn-final-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;width:min(1230px,96%);margin:14px auto 8px;box-sizing:border-box}
+ #vn-final-top .vn-final-welcome{width:auto;margin:5px 0 0;min-width:0}
+ .vn-masthead-20261213 #vn-final-top{display:grid!important;position:relative;z-index:2;align-items:start}.vn-masthead-20261213 #vn-final-top #vn-viva{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;align-self:start;justify-self:end} @media(max-width:650px){.vn-masthead-20261213 #vn-final-top #vn-viva{grid-column:1;grid-row:1}}
+ #vn-final-top #vn-viva{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;justify-self:end;align-self:start;width:auto!important;max-width:100%;min-width:0;margin:0!important;padding:0!important;gap:4px}
+ #vn-final-top #vn-viva .viva-trigger{flex-shrink:0;white-space:nowrap}
+ #vn-final-top #vn-viva .viva-dialog{width:min(285px,100%);max-width:100%;flex:none;order:1}
+ .vn-final-intro{width:min(1230px,96%);box-sizing:border-box;margin:12px auto;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:14px 16px;color:#fff;font:15px/1.5 Arial;text-align:left;min-height:0;height:auto}
+ .vn-final-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}
+ .vn-final-intro p{margin:6px 0}
+ @media(max-width:650px){#vn-final-top{grid-template-columns:minmax(0,1fr);gap:8px}#vn-final-top #vn-viva{grid-row:1;justify-self:end}#vn-final-top .vn-final-welcome{grid-row:2}}
+ </style>`;
+
+
+ const extraCss=`<style>
+ .vn-masthead-20261213{position:relative!important;top:auto!important;overflow:visible!important;width:100%!important;max-width:none!important;backdrop-filter:none!important}
+ .vn-masthead-20261213 img{animation:none!important;max-width:100%}
+ .vn-masthead-20261213 nav{width:100%;max-width:none;margin:0;padding:0}
+ .vn-masthead-20261213 #vn-final-top #vn-viva{position:relative!important;inset:auto!important;grid-column:2;grid-row:1}
+ .vn-masthead-20261213 #vn-regua-numeros{position:relative!important}
+ .vn-energy-pattern,.voznews-metrics,.vertical-identidade,main>section.hero{display:none!important}
+ #vn-final-brands .brand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #vn-final-brands .brand-photo{width:100%;height:180px;object-fit:cover;border-radius:7px}
+ #vn-final-top .vn-final-welcome strong{font-size:clamp(25px,3.8vw,45px)}
+ #entrevistas.vn-final-interviews{width:min(1230px,96%);margin:20px auto;padding:18px;background:#0b2139;color:white;border:1px solid #d4af37;border-radius:14px;box-sizing:border-box;font:15px/1.5 Arial}
+ #entrevistas.vn-final-interviews h2{font-size:clamp(23px,3vw,32px);color:#f6d476;margin:4px 0 8px}
+ .vn-final-interview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .vn-final-interview{display:grid;grid-template-columns:minmax(0,1fr);background:#14334e;border:1px solid #b79b54;border-radius:12px;overflow:hidden;color:white!important;text-decoration:none}
+ .vn-final-interview>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#081725;animation:none!important}
+ .vn-final-interview>div{padding:14px}
+ .vn-final-interview h3{font-size:22px;color:#ffe08a;margin:5px 0}
+ .vn-final-interview small{color:#e7c97e}
+ .vn-final-interview b{display:inline-block;background:#f2d16b;color:#10263b;border-radius:6px;padding:9px 12px;margin-top:4px}
+ .vn-final-featured{grid-column:1/-1;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center}
+ .vn-final-featured h3{font-size:clamp(26px,3.2vw,38px)}
+ @media(max-width:1000px){#vn-final-brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:650px){#vn-final-brands .brand-grid,.vn-final-interview-grid,.vn-final-featured{grid-template-columns:1fr}.vn-masthead-20261213 #vn-final-top #vn-viva{grid-column:1;grid-row:1}}
+ </style>`;
+
+ const js=`<script>(()=>{const p=document.getElementById('vn-viva'),b=p.querySelector('.viva-trigger'),d=p.querySelector('.viva-dialog'),l=b.querySelector('b'),status=document.getElementById('vn-final-voice-status'),text=document.getElementById('vn-final-speech').textContent;let u=null;const synth=window.speechSynthesis;function reset(){p.dataset.playing='false';l.textContent='▶ Ouvir novamente'}b.onclick=()=>{d.hidden=false;b.setAttribute('aria-expanded','true');if(!synth||!window.SpeechSynthesisUtterance){status.textContent='Seu navegador não oferece leitura em voz alta. Leia a apresentação.';return}if(synth.speaking&&!synth.paused){synth.pause();l.textContent='▶ Continuar';p.dataset.playing='false';return}if(synth.paused){synth.resume();l.textContent='Ⅱ Pausar VIVA';p.dataset.playing='true';return}const voices=synth.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().replace('_','-')==='pt-br');if(!voices.length){status.textContent='Nenhuma voz brasileira local está disponível neste navegador. Leia a apresentação.';return}u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.voice=voices.find(v=>/luciana|fernanda|maria|francisca|vitoria|vitória|female/i.test(v.name))||voices[0];u.rate=.96;u.pitch=1;u.onstart=()=>{p.dataset.playing='true';l.textContent='Ⅱ Pausar VIVA';status.textContent='Apresentação desta vertical · voz local do navegador'};u.onend=reset;u.onerror=()=>{reset();status.textContent='Não foi possível reproduzir a voz local. Leia a apresentação.'};synth.speak(u)};const m=document.getElementById('menuToggle'),n=document.getElementById('siteMenu');if(m&&n)m.onclick=()=>m.setAttribute('aria-expanded',String(n.classList.toggle('vn-open')));})();</script>`;
+
+ const stats=block(/<section id="vn-regua-numeros"[\s\S]*?<\/section><script>[\s\S]*?<\/script>/);
+ const banner=block(/<section id="vn-paulo-entrevistas"[\s\S]*?<\/section>/);
+ const trigger=block(/<button type="button" class="viva-trigger"[\s\S]*?<\/button>/);
+ const vcss=block(/<aside id="vn-viva"[^>]*><style>[\s\S]*?<\/style>/).replace(/^<aside[^>]*>/,'');
+ for(const config of configs){
+ const {route,title,intro,summary,links,people,brands,required}=config,file=route+'/index.html';
+ let h=fs.readFileSync(file,'utf8');if(h.includes('id="vn-final-top"'))continue;
+ const header=block(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/).replace(/href="#(?!vn-vertical-links\b)([^"]+)"/g,'href="/#$1"').replace('>10 verticais<','>9 outras verticais<').replace('href="/#noticias"','href="#vn-vertical-front"');
+ const nav=block(/<section id="vn-vertical-links"[\s\S]*?<\/section>/).replace('CONHEÇA AS 10 VERTICAIS DO VOZ NEWS BRASIL','CONHEÇA AS OUTRAS 9 VERTICAIS DO VOZ NEWS BRASIL').replace(new RegExp('<a href="/'+route+'/"[^>]*>[\\s\\S]*?</a>','g'),'').replace('Dez portais especializados','Outras nove verticais').replace('</style>','@media(min-width:1001px){#vn-vertical-links .vn-v-grid{grid-template-columns:repeat(9,minmax(0,1fr))}}</style>');
+ const introPanel='<div class="vn-final-intro"><h2>Bem-vindo a '+esc(title)+'</h2><p>'+esc(summary)+'</p><p>'+links.map(([name,href])=>'<a href="'+esc(href)+'" style="color:#ffe08a;font-weight:bold">'+esc(name)+' →</a>').join(' · ')+' · <a href="#entrevistas" style="color:#ffe08a;font-weight:bold">Entrevistas →</a> · <a href="#vn-vertical-front" style="color:#ffe08a;font-weight:bold">Últimas notícias →</a></p></div>';
+ const player='<aside id="vn-viva" aria-label="VIVA na vertical '+esc(title)+'">'+vcss+trigger+'<div class="viva-dialog" id="viva-dialog" hidden><p id="vn-final-voice-status" role="status">Narração específica em português · voz local do navegador</p><details><summary>Leia a apresentação de '+esc(title)+'</summary><p id="vn-final-speech">'+esc(intro)+'</p></details></div></aside>';
+ const interviews='<section id="entrevistas" class="vn-final-interviews"><h2>ENTREVISTAS — '+esc(title.toUpperCase())+'</h2><p>Seleção do acervo da TV Voz de Brasília, com Paulo Fayad.</p><div class="vn-final-interview-grid">'+people.map(([name,role,id],i)=>'<a class="vn-final-interview '+(i===0?'vn-final-featured':'')+'" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener noreferrer"><img src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg" alt="Miniatura original da entrevista: '+esc(name)+'" loading="lazy"><div><small>ACERVO TV VOZ DE BRASÍLIA</small><h3>'+esc(name)+'</h3><p>'+esc(role)+'</p><b>▶ Assista à entrevista completa</b></div></a>').join('')+'</div></section>';
+ const commercial='<section id="vn-final-brands"><h2>Marcas em destaque — '+esc(title)+'</h2><div class="brand-grid">'+brands.map(([name,url,desc,photo])=>'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"><img class="brand-photo" src="https://images.unsplash.com/'+photo+'?auto=format&amp;fit=crop&amp;w=750&amp;q=85" alt="Imagem ilustrativa do setor" loading="lazy"><span class="brand-logo"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain='+esc(new URL(url).hostname)+'" alt="">'+esc(name)+'</span><span>'+esc(desc)+'</span><b>Conhecer empresa →</b></a>').join('')+'</div><small>Vitrine editorial de marcas reais; imagens ilustrativas do setor.</small></section>';
+ const top='<div id="vn-final-top"><div class="vn-final-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>'+esc(title.toUpperCase())+'</strong></div>'+player+'</div>';
+ const opening=header.replace(/<\/header>$/i,()=>css+extraCss+top+stats+'</header>')+introPanel+nav+banner+interviews+commercial+js;
+ h=h.replace(/<script\b[^>]*src=["']\/premium-verticais-2026\.js["'][^>]*><\/script>/g,'');
+ h=h.replace(/<nav id="vn-other-verticals"[\s\S]*?<\/nav>/,'');
+ if(!/<header\b[^>]*>[\s\S]*?<\/header>/i.test(h))throw Error(route+': cabeçalho ausente');
+ h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,'');
+ h=h.replace(/<section\b[^>]*id=["']entrevistas["'][^>]*>[\s\S]*?<\/section>/i,'');
+ const front=h.match(/<section id="vn-vertical-front">[\s\S]*?<\/section>/)?.[0];if(!front)throw Error(route+': notícias ausentes');
+ h=h.replace(front,'').replace(/<body\b[^>]*>/i,m=>m+opening+front);
+ const masthead=h.match(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/)?.[0]||'';
+ if(!masthead.includes('id="vn-viva"')||!masthead.includes('id="vn-regua-numeros"')||masthead.indexOf('id="vn-viva"')>masthead.indexOf('id="vn-regua-numeros"')||required.some(id=>!h.includes('id="'+id+'"')))throw Error(route+': padrão ou conteúdo original ausente');
+ const seen=new Set();
+ h=h.replace(/<img\b[^>]*>/gi,tag=>{const src=tag.match(/\bsrc=["']([^"']+)["']/i)?.[1];if(!src||/logo|favicon|data:image|\/vi\/|viva/i.test(src))return tag;const key=src.replace(/&amp;/g,'&').split('?')[0];if(seen.has(key))return '';seen.add(key);return tag});
+ fs.writeFileSync(file,openVerticalLinks(h));console.log(route+': padrão Voz News, VIVA no topo, apresentação temática, entrevistas e serviços preservados');
+ }
+})();
