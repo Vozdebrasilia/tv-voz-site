@@ -283,6 +283,7 @@ fs.writeFileSync(file,h);
 
  #vn-mobility-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;width:min(1230px,96%);margin:14px auto 8px;box-sizing:border-box}
  #vn-mobility-top .vn-mobility-welcome{width:auto;margin:5px 0 0;min-width:0}
+ .vn-masthead-20261213 #vn-mobility-top{display:grid!important;position:relative;z-index:2;align-items:start}.vn-masthead-20261213 #vn-mobility-top #vn-viva{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;align-self:start;justify-self:end} @media(max-width:650px){.vn-masthead-20261213 #vn-mobility-top #vn-viva{grid-column:1;grid-row:1}}
  #vn-mobility-top #vn-viva{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;justify-self:end;align-self:start;width:auto!important;max-width:100%;min-width:0;margin:0!important;padding:0!important;gap:4px}
  #vn-mobility-top #vn-viva .viva-trigger{flex-shrink:0;white-space:nowrap}
  #vn-mobility-top #vn-viva .viva-dialog{width:min(285px,100%);max-width:100%;flex:none;order:1}
@@ -311,10 +312,12 @@ fs.writeFileSync(file,h);
 
  h=h.replace(/<script\b[^>]*src=["']\/premium-verticais-2026\.js["'][^>]*><\/script>/g,'');
  h=h.replace(/<nav id="vn-other-verticals"[\s\S]*?<\/nav>/,'');
- const opening=header+css+extraCss+'<div id="vn-mobility-top"><div class="vn-mobility-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>MOBILIDADE, AVIAÇÃO E TRANSPORTES</strong></div>'+player+'</div>'+stats+introPanel+nav+banner+commercial+js;
+ const top='<div id="vn-mobility-top"><div class="vn-mobility-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>MOBILIDADE, AVIAÇÃO E TRANSPORTES</strong></div>'+player+'</div>';
+ const opening=header.replace(/<\/header>$/i,()=>css+extraCss+top+stats+'</header>')+introPanel+nav+banner+commercial+js;
  if(!/<header\b[^>]*>[\s\S]*?<\/header>/i.test(h))throw Error('Mobilidade: cabeçalho ausente');
  h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,()=>opening);
  if(!h.includes('id="vn-viva"')||!h.includes('id="vn-vertical-front"')||!h.includes('id="auto-busca"')||!h.includes('id="locadoras"'))throw Error('Mobilidade: abertura incompleta');
+ const masthead=h.match(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/)?.[0]||'';if(!masthead.includes('id="vn-mobility-top"')||!masthead.includes('id="vn-viva"')||masthead.indexOf('id="vn-viva"')>masthead.indexOf('id="vn-regua-numeros"'))throw Error('Mobilidade: VIVA precisa estar no cabeçalho antes dos indicadores');
  fs.writeFileSync(file,openVerticalLinks(h));
  console.log('Mobilidade: padrão Voz News, VIVA no alto à direita, régua e serviços preservados');
  })();
