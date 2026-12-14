@@ -217,6 +217,16 @@ fs.writeFileSync(file,h);
  #vn-viva{display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#vn-viva .vn-poder-intro{flex:1 1 300px;max-width:820px;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:16px;color:#fff;font:15px/1.5 Arial;text-align:left}
  #vn-viva .vn-poder-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}#vn-viva .viva-dialog{width:min(100%,440px);max-width:100%;order:2}#vn-viva .viva-dialog>p{display:block!important;text-align:left}#vn-viva .viva-dialog>details{display:block!important;text-align:left}
  @media(max-width:700px){#vn-poder-brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vn-viva .vn-poder-intro{flex-basis:100%}}
+
+ #vn-poder-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;width:min(1230px,96%);margin:14px auto 8px;box-sizing:border-box}
+ #vn-poder-top .vn-poder-welcome{width:auto;margin:5px 0 0;min-width:0}
+ #vn-poder-top #vn-viva{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;justify-self:end;align-self:start;width:auto!important;max-width:100%;min-width:0;margin:0!important;padding:0!important;gap:4px}
+ #vn-poder-top #vn-viva .viva-trigger{flex-shrink:0;white-space:nowrap}
+ #vn-poder-top #vn-viva .viva-dialog{width:min(285px,100%);max-width:100%;flex:none;order:1}
+ .vn-poder-intro{width:min(1230px,96%);box-sizing:border-box;margin:12px auto;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:14px 16px;color:#fff;font:15px/1.5 Arial;text-align:left;min-height:0;height:auto}
+ .vn-poder-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}
+ .vn-poder-intro p{margin:6px 0}
+ @media(max-width:650px){#vn-poder-top{grid-template-columns:minmax(0,1fr);gap:8px}#vn-poder-top #vn-viva{grid-row:1;justify-self:end}#vn-poder-top .vn-poder-welcome{grid-row:2}}
  </style>`;
  let header=block(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/).replace(/href="#(?!vn-vertical-links\b)([^"]+)"/g,'href="/#$1"').replace('>10 verticais<','>9 outras verticais<');
  const stats=block(/<section id="vn-regua-numeros"[\s\S]*?<\/section><script>[\s\S]*?<\/script>/);
@@ -227,7 +237,8 @@ fs.writeFileSync(file,h);
  const orig=block(/<aside id="vn-viva"[\s\S]*?<\/aside>/);
  const audio=orig.match(/<audio\b[^>]*>/)[0];
  const intro='Você está na vertical Poder, Justiça e Cidadania do Voz News Brasil. Acompanhe as decisões dos Poderes da República, o Congresso Nacional, os tribunais, a segurança pública, os direitos do cidadão e as ações do Governo do Distrito Federal. Conheça as entrevistas do jornalista Paulo Fayad e encontre informações para exercer sua cidadania.';
- const player=`<aside id="vn-viva" aria-label="VIVA na vertical Poder, Justiça e Cidadania">${vcss}<div class="vn-poder-intro"><h2>Bem-vindo a Poder, Justiça e Cidadania</h2><p>${esc(intro)}</p><p><a href="#vn-poder-entrevistas" style="color:#ffe08a;font-weight:bold">Conheça as entrevistas →</a> · <a href="#vn-vertical-front" style="color:#ffe08a;font-weight:bold">Últimas notícias →</a></p></div>${trigger}<div class="viva-dialog" id="viva-dialog" hidden>${audio}</audio><p>Apresentação geral · Voz original da VIVA</p><details><summary>Apresentação específica da vertical — leia o texto</summary><p>${esc(intro)}</p></details></div></aside>`;
+ const introPanel=`<div class="vn-poder-intro"><h2>Bem-vindo a Poder, Justiça e Cidadania</h2><p>${esc(intro)}</p><p><a href="#vn-poder-entrevistas" style="color:#ffe08a;font-weight:bold">Conheça as entrevistas →</a> · <a href="#vn-vertical-front" style="color:#ffe08a;font-weight:bold">Últimas notícias →</a></p></div>`;
+ const player=`<aside id="vn-viva" aria-label="VIVA na vertical Poder, Justiça e Cidadania">${vcss}${trigger}<div class="viva-dialog" id="viva-dialog" hidden>${audio}</audio><p>Apresentação geral · Voz original da VIVA</p><details><summary>Apresentação específica da vertical — leia o texto</summary><p>${esc(intro)}</p></details></div></aside>`;
  const interviews=`<section id="vn-poder-entrevistas"><h2>QUEM DECIDE O BRASIL — ENTREVISTAS</h2><p>Dez entrevistas originais conduzidas por Paulo Fayad, com miniaturas e vídeos do canal oficial da TV Voz de Brasília. Os cargos referem-se à época de cada gravação.</p><div class="vn-poder-grid">${cards.join('')}</div></section>`;
  const brands=[['Intelbras','https://www.intelbras.com/pt-br/','Segurança e conectividade'],['Serpro','https://www.serpro.gov.br/','Tecnologia para serviços públicos'],['Certisign','https://www.certisign.com.br/','Identidade e certificação digital'],['Correios','https://www.correios.com.br/','Serviços para todo o Brasil']];
  const commercial=`<section id="vn-poder-brands"><h2>Marcas em destaque — Poder, Justiça e Cidadania</h2><div class="brand-grid">${brands.map(([name,url,desc])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span class="brand-logo"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=${esc(new URL(url).hostname)}" alt="">${esc(name)}</span><span>${esc(desc)}</span><b>Conhecer empresa →</b></a>`).join('')}</div><small>Vitrine editorial de marcas reais; não representa publicidade contratada.</small></section>`;
@@ -239,7 +250,7 @@ fs.writeFileSync(file,h);
  h=h.replace(/<section id="entrevistas"[\s\S]*?<\/section>/,'');
  h=h.replace(/href="#entrevistas"/g,'href="#vn-poder-entrevistas"');
  h=h.replace(/<nav id="vn-other-verticals"[\s\S]*?<\/nav>/,'');
- const opening=header+css+'<div class="vn-poder-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>PODER, JUSTIÇA E CIDADANIA</strong></div>'+stats+player+nav+banner+interviews+commercial+js;
+ const opening=header+css+'<div id="vn-poder-top"><div class="vn-poder-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>PODER, JUSTIÇA E CIDADANIA</strong></div>'+player+'</div>'+stats+introPanel+nav+banner+interviews+commercial+js;
  if(!/<header\b[^>]*>[\s\S]*?<\/header>/i.test(h))throw Error('Poder: cabeçalho ausente '+file);
  h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,()=>opening);
  if(!h.includes('id="vn-viva"')||!h.includes('id="vn-vertical-front"')||!h.includes('id="vn-poder-entrevistas"'))throw Error('Poder: abertura incompleta '+file);
