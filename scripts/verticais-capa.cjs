@@ -258,3 +258,63 @@ fs.writeFileSync(file,h);
  console.log('Poder: cabeçalho padronizado, VIVA original, indicadores, nove verticais, '+cards.length+' entrevistas e quatro marcas: '+file);
  }
 })();
+
+ // Mobilidade: mesma abertura e régua institucional de Poder, mantendo serviços.
+ (function applyMobilityHome(){
+ const file='mobilidade/index.html';let h=fs.readFileSync(file,'utf8');
+ if(h.includes('id="vn-mobility-top"'))return;
+ const block=re=>{const m=home.match(re);if(!m)throw Error('Mobilidade: elemento da capa ausente '+re);return m[0]};
+ const casa=fs.readFileSync('moveis-decoracao/index.html','utf8');
+ const cssMatch=casa.match(/<style id="vn-casa-home-layout">[\s\S]*?<\/style>/);
+ if(!cssMatch)throw Error('Mobilidade: padrão Casa ausente');
+ const css=cssMatch[0].replace(/vn-casa/g,'vn-mobility').replace(/#vn-mobility-entrevistas \.vn-mobility-grid/g,'#vn-mobility-entrevistas .vn-mobility-grid').replace(/#vn-mobility-entrevistas \.vn-mobility-copy/g,'#vn-mobility-entrevistas .vn-mobility-copy')+`<style>
+ 
+ 
+ @media(max-width:650px){}
+ 
+ #vn-mobility-brands{width:min(1230px,96%);margin:20px auto;background:#0b2139;color:white;border:1px solid #d4af37;border-radius:14px;padding:18px;font:15px Arial,sans-serif}
+ #vn-mobility-brands h2{color:#f6d476;margin:0 0 12px}#vn-mobility-brands .brand-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #vn-mobility-brands a{display:flex;flex-direction:column;gap:9px;padding:14px;text-decoration:none;background:#14334e;color:white;border:1px solid #b79b54;border-radius:10px}
+ #vn-mobility-brands .brand-logo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;background:white;color:#123650;padding:10px;border-radius:6px;font-size:18px;font-weight:bold}
+ #vn-mobility-brands img{width:34px;height:34px;object-fit:contain}#vn-mobility-brands b{color:#f7da87}#vn-mobility-brands small{display:block;color:#c8d6e5;margin-top:12px}
+ #vn-viva{display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#vn-viva .vn-mobility-intro{flex:1 1 300px;max-width:820px;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:16px;color:#fff;font:15px/1.5 Arial;text-align:left}
+ #vn-viva .vn-mobility-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}#vn-viva .viva-dialog{width:min(100%,440px);max-width:100%;order:2}#vn-viva .viva-dialog>p{display:block!important;text-align:left}#vn-viva .viva-dialog>details{display:block!important;text-align:left}
+ @media(max-width:700px){#vn-mobility-brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vn-viva .vn-mobility-intro{flex-basis:100%}}
+
+ #vn-mobility-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;width:min(1230px,96%);margin:14px auto 8px;box-sizing:border-box}
+ #vn-mobility-top .vn-mobility-welcome{width:auto;margin:5px 0 0;min-width:0}
+ #vn-mobility-top #vn-viva{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;justify-self:end;align-self:start;width:auto!important;max-width:100%;min-width:0;margin:0!important;padding:0!important;gap:4px}
+ #vn-mobility-top #vn-viva .viva-trigger{flex-shrink:0;white-space:nowrap}
+ #vn-mobility-top #vn-viva .viva-dialog{width:min(285px,100%);max-width:100%;flex:none;order:1}
+ .vn-mobility-intro{width:min(1230px,96%);box-sizing:border-box;margin:12px auto;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:14px 16px;color:#fff;font:15px/1.5 Arial;text-align:left;min-height:0;height:auto}
+ .vn-mobility-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}
+ .vn-mobility-intro p{margin:6px 0}
+ @media(max-width:650px){#vn-mobility-top{grid-template-columns:minmax(0,1fr);gap:8px}#vn-mobility-top #vn-viva{grid-row:1;justify-self:end}#vn-mobility-top .vn-mobility-welcome{grid-row:2}}
+ </style>`;
+
+ let header=block(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/).replace(/href="#(?!vn-vertical-links\b)([^"]+)"/g,'href="/#$1"').replace('>10 verticais<','>9 outras verticais<').replace('href="/#noticias"','href="#vn-vertical-front"').replace('href="/#entrevistas"','href="/#entrevistas"');
+ const stats=block(/<section id="vn-regua-numeros"[\s\S]*?<\/section><script>[\s\S]*?<\/script>/);
+ let nav=block(/<section id="vn-vertical-links"[\s\S]*?<\/section>/).replace('CONHEÇA AS 10 VERTICAIS DO VOZ NEWS BRASIL','CONHEÇA AS OUTRAS 9 VERTICAIS DO VOZ NEWS BRASIL').replace(/<a href="\/(?:mobilidade)\/"[^>]*>[\s\S]*?<\/a>/g,'').replace('Dez portais especializados','Outras nove verticais').replace('</style>','@media(min-width:1001px){#vn-vertical-links .vn-v-grid{grid-template-columns:repeat(9,minmax(0,1fr))}}</style>');
+ const banner=block(/<section id="vn-paulo-entrevistas"[\s\S]*?<\/section>/);
+ const trigger=block(/<button type="button" class="viva-trigger"[\s\S]*?<\/button>/);
+ const vcss=block(/<aside id="vn-viva"[^>]*><style>[\s\S]*?<\/style>/).replace(/^<aside[^>]*>/,'');
+ const orig=block(/<aside id="vn-viva"[\s\S]*?<\/aside>/);
+ const audio=orig.match(/<audio\b[^>]*>/)[0];
+
+ const intro='Bem-vindo à vertical Mobilidade, Aviação e Transportes do Voz News Brasil. Acompanhe as notícias sobre automóveis, aviação comercial, transportes públicos, rodovias, aeroportos e inovação. Conheça as marcas do setor, pesquise oficinas, concessionárias e locadoras e descubra serviços para suas viagens e seus negócios.';
+ const introPanel=`<div class="vn-mobility-intro"><h2>Bem-vindo a Mobilidade, Aviação e Transportes</h2><p>${esc(intro)}</p><p><a href="#auto-busca" style="color:#ffe08a;font-weight:bold">Lojas e oficinas →</a> · <a href="#locadoras" style="color:#ffe08a;font-weight:bold">Locadoras →</a> · <a href="#vn-vertical-front" style="color:#ffe08a;font-weight:bold">Últimas notícias →</a></p></div>`;
+ const player=`<aside id="vn-viva" aria-label="VIVA na vertical Mobilidade, Aviação e Transportes">${vcss}${trigger}<div class="viva-dialog" id="viva-dialog" hidden>${audio}</audio><p>Apresentação geral · Voz original da VIVA</p><details><summary>Apresentação específica de Mobilidade — leia o texto</summary><p>${esc(intro)}</p></details></div></aside>`;
+ const brands=[['Localiza','https://www.localiza.com/brasil/pt-br','Aluguel de carros para ir mais longe','https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=750&q=85'],['Movida','https://www.movida.com.br','Sua próxima viagem começa com liberdade','https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=750&q=85'],['LATAM Airlines','https://www.latamairlines.com/br/pt','Novos destinos. Novas conexões.','https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=750&q=85']];
+ const commercial=`<section id="vn-mobility-brands"><h2>Empresas e marcas em destaque — Mobilidade</h2><div class="brand-grid">${brands.map(([name,url,desc,photo])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img class="brand-photo" src="${esc(photo)}" alt="Imagem ilustrativa do setor" loading="lazy"><span class="brand-logo"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=${esc(new URL(url).hostname)}" alt="">${esc(name)}</span><span>${esc(desc)}</span><b>Conhecer empresa →</b></a>`).join('')}</div><small>Vitrine editorial de marcas reais; imagens ilustrativas do setor.</small></section>`;
+ const extraCss=`<style>#vn-mobility-brands .brand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#vn-mobility-brands .brand-photo{width:100%;height:180px;object-fit:cover;border-radius:7px}#vn-mobility-top .vn-mobility-welcome strong{font-size:clamp(25px,3.8vw,45px)}@media(max-width:700px){#vn-mobility-brands .brand-grid{grid-template-columns:1fr}}</style>`;
+ const js=`<script>(()=>{const p=document.getElementById('vn-viva'),b=p.querySelector('.viva-trigger'),d=p.querySelector('.viva-dialog'),a=p.querySelector('audio'),l=b.querySelector('b');const paths=['energia','moveis-decoracao','justica-seguranca-cidadania','mobilidade','tecnologia-ia-midia','saude-beleza','economia-negocios-consumo','gastronomia','educacao-carreiras-cultura','estilo-esporte-experiencias'],times=[40.7,41.2,42.9,44.7,46.4,48.6,49.9,51.7,53.4,55.2,56.9];const cues=paths.map((x,i)=>[times[i],times[i+1],x==='mobilidade'?'.vn-mobility-intro':'#vn-vertical-links a[href="/'+x+'/"]']);let active=-1;function clear(){document.querySelectorAll('.vn-mobility-active').forEach(x=>x.classList.remove('vn-mobility-active'));active=-1}function sync(){if(a.paused||a.ended)return clear();const i=cues.findIndex(c=>a.currentTime>=c[0]&&a.currentTime<c[1]);if(i===active)return;clear();if(i<0)return;active=i;const nodes=[...document.querySelectorAll(cues[i][2])];nodes.forEach(x=>x.classList.add('vn-mobility-active'));if(nodes[0]){const r=nodes[0].getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)nodes[0].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}}b.onclick=()=>{d.hidden=false;b.setAttribute('aria-expanded','true');if(a.paused){if(a.ended)a.currentTime=0;a.play().catch(()=>{l.textContent='▶ Tentar novamente'})}else a.pause()};a.onplay=()=>{l.textContent='Ⅱ Pausar VIVA';p.dataset.playing='true';sync()};a.onpause=()=>{l.textContent='▶ Continuar';p.dataset.playing='false';clear()};a.onended=()=>{l.textContent='▶ Ouvir novamente';p.dataset.playing='false';clear()};a.ontimeupdate=sync;a.onseeked=sync;const m=document.getElementById('menuToggle'),n=document.getElementById('siteMenu');if(m&&n)m.onclick=()=>m.setAttribute('aria-expanded',String(n.classList.toggle('vn-open')));})();</script>`;
+
+ h=h.replace(/<script\b[^>]*src=["']\/premium-verticais-2026\.js["'][^>]*><\/script>/g,'');
+ h=h.replace(/<nav id="vn-other-verticals"[\s\S]*?<\/nav>/,'');
+ const opening=header+css+extraCss+'<div id="vn-mobility-top"><div class="vn-mobility-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>MOBILIDADE, AVIAÇÃO E TRANSPORTES</strong></div>'+player+'</div>'+stats+introPanel+nav+banner+commercial+js;
+ if(!/<header\b[^>]*>[\s\S]*?<\/header>/i.test(h))throw Error('Mobilidade: cabeçalho ausente');
+ h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,()=>opening);
+ if(!h.includes('id="vn-viva"')||!h.includes('id="vn-vertical-front"')||!h.includes('id="auto-busca"')||!h.includes('id="locadoras"'))throw Error('Mobilidade: abertura incompleta');
+ fs.writeFileSync(file,openVerticalLinks(h));
+ console.log('Mobilidade: padrão Voz News, VIVA no alto à direita, régua e serviços preservados');
+ })();
