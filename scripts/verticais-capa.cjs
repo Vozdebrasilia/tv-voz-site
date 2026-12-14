@@ -585,3 +585,25 @@ fs.writeFileSync(file,h);
  fs.writeFileSync(file,openVerticalLinks(h));console.log(route+': padrão Voz News, VIVA no topo, apresentação temática, entrevistas e serviços preservados');
  }
 })();
+
+
+// Esporte: reutiliza exclusivamente a gravação humanizada original da VIVA.
+// Os trechos são os marcadores já existentes no player da capa; não reproduz
+// a narração genérica inteira nem aciona síntese de voz do navegador.
+(function restoreSportVivaOriginal(){
+ const file='estilo-esporte-experiencias/index.html';let h=fs.readFileSync(file,'utf8');
+ const source=home.match(/<audio\b[^>]*\bsrc="([^"]+)"[^>]*>/i)?.[1];
+ if(!source||!source.includes('resource2.heygen.ai/text_to_speech/'))throw Error('Esporte: gravação original indisponível');
+ const start=h.indexOf('<aside id="vn-viva"'),end=h.indexOf('</aside>',start)+8;
+ if(start<0||end<=start)throw Error('Esporte: VIVA ausente');
+ let aside=h.slice(start,end);
+ aside=aside.replace(/<p id="vn-final-voice-status"[^>]*>[\s\S]*?<\/p>/,'<p id="vn-final-voice-status" role="status">Voz original da VIVA · abertura de Estilo, Esporte e Experiências (trechos do acervo)</p><audio id="vn-sport-original" preload="none" src="'+esc(source)+'" aria-label="Abertura com a voz original da VIVA"></audio>');
+ h=h.slice(0,start)+aside+h.slice(end);
+ const original=/<script>\(\(\)=>\{const p=document\.getElementById\('vn-viva'\),b=p\.querySelector\('\.viva-trigger'\)[\s\S]*?<\/script>/;
+ if(!original.test(h))throw Error('Esporte: player anterior ausente');
+ const player=`<script>(()=>{const p=document.getElementById('vn-viva'),b=p.querySelector('.viva-trigger'),d=p.querySelector('.viva-dialog'),l=b.querySelector('b'),a=document.getElementById('vn-sport-original'),status=document.getElementById('vn-final-voice-status');const clips=[[0,5.88],[55.2,56.9],[151.5,161.6]];let i=0,running=false,finished=false,frame=0;function stop(done){running=false;cancelAnimationFrame(frame);a.pause();p.dataset.playing='false';finished=done;l.textContent=done?'▶ Ouvir novamente':'▶ Continuar'}function tick(){if(!running)return;if(a.currentTime>=clips[i][1]){if(++i>=clips.length){stop(true);return}a.currentTime=clips[i][0]}frame=requestAnimationFrame(tick)}b.onclick=()=>{d.hidden=false;b.setAttribute('aria-expanded','true');if(running){stop(false);return}if(finished){i=0;finished=false;a.currentTime=0}running=true;p.dataset.playing='true';l.textContent='Ⅱ Pausar VIVA';a.play().then(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)}).catch(()=>{stop(false);status.textContent='Não foi possível carregar a gravação original. Tente novamente.'})};a.addEventListener('ended',()=>stop(true));a.addEventListener('error',()=>{stop(false);status.textContent='Gravação original temporariamente indisponível.'});p.addEventListener('keydown',e=>{if(e.key==='Escape'){stop(false);d.hidden=true;b.setAttribute('aria-expanded','false')}});const m=document.getElementById('menuToggle'),n=document.getElementById('siteMenu');if(m&&n)m.onclick=()=>m.setAttribute('aria-expanded',String(n.classList.toggle('vn-open')));})();</script>`;
+ h=h.replace(original,()=>player);
+ if(!h.includes('id="vn-sport-original"')||h.includes('speechSynthesis'))throw Error('Esporte: voz original não aplicada');
+ fs.writeFileSync(file,h);
+ console.log('Esporte: reprodução de trechos da voz humanizada original; apresentação temática completa preservada em texto.');
+})();
