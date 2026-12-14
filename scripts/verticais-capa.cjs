@@ -321,3 +321,71 @@ fs.writeFileSync(file,h);
  fs.writeFileSync(file,openVerticalLinks(h));
  console.log('Mobilidade: padrão Voz News, VIVA no alto à direita, régua e serviços preservados');
  })();
+
+// Tecnologia: padrão institucional aprovado, VIVA antes da régua e notícias.
+(function applyTechnologyHome(){
+ const file='tecnologia-ia-midia/index.html';let h=fs.readFileSync(file,'utf8');
+ if(h.includes('id="vn-technology-top"'))return;
+ const block=re=>{const m=home.match(re);if(!m)throw Error('Tecnologia: elemento da capa ausente '+re);return m[0]};
+ const casa=fs.readFileSync('moveis-decoracao/index.html','utf8');
+ const cssMatch=casa.match(/<style id="vn-casa-home-layout">[\s\S]*?<\/style>/);
+ if(!cssMatch)throw Error('Tecnologia: padrão Casa ausente');
+ const css=cssMatch[0].replace(/vn-casa/g,'vn-technology').replace(/#vn-technology-entrevistas \.vn-technology-grid/g,'#vn-technology-entrevistas .vn-technology-grid').replace(/#vn-technology-entrevistas \.vn-technology-copy/g,'#vn-technology-entrevistas .vn-technology-copy')+`<style>
+ 
+ 
+ @media(max-width:650px){}
+ 
+ #vn-technology-brands{width:min(1230px,96%);margin:20px auto;background:#0b2139;color:white;border:1px solid #d4af37;border-radius:14px;padding:18px;font:15px Arial,sans-serif}
+ #vn-technology-brands h2{color:#f6d476;margin:0 0 12px}#vn-technology-brands .brand-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ #vn-technology-brands a{display:flex;flex-direction:column;gap:9px;padding:14px;text-decoration:none;background:#14334e;color:white;border:1px solid #b79b54;border-radius:10px}
+ #vn-technology-brands .brand-logo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:62px;background:white;color:#123650;padding:10px;border-radius:6px;font-size:18px;font-weight:bold}
+ #vn-technology-brands img{width:34px;height:34px;object-fit:contain}#vn-technology-brands b{color:#f7da87}#vn-technology-brands small{display:block;color:#c8d6e5;margin-top:12px}
+ #vn-viva{display:flex!important;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}#vn-viva .vn-technology-intro{flex:1 1 300px;max-width:820px;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:16px;color:#fff;font:15px/1.5 Arial;text-align:left}
+ #vn-viva .vn-technology-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}#vn-viva .viva-dialog{width:min(100%,440px);max-width:100%;order:2}#vn-viva .viva-dialog>p{display:block!important;text-align:left}#vn-viva .viva-dialog>details{display:block!important;text-align:left}
+ @media(max-width:700px){#vn-technology-brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vn-viva .vn-technology-intro{flex-basis:100%}}
+
+ #vn-technology-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px;width:min(1230px,96%);margin:14px auto 8px;box-sizing:border-box}
+ #vn-technology-top .vn-technology-welcome{width:auto;margin:5px 0 0;min-width:0}
+ .vn-masthead-20261213 #vn-technology-top{display:grid!important;position:relative;z-index:2;align-items:start}.vn-masthead-20261213 #vn-technology-top #vn-viva{position:relative!important;inset:auto!important;grid-column:2;grid-row:1;align-self:start;justify-self:end} @media(max-width:650px){.vn-masthead-20261213 #vn-technology-top #vn-viva{grid-column:1;grid-row:1}}
+ #vn-technology-top #vn-viva{display:flex!important;flex-direction:column!important;align-items:flex-end!important;justify-content:flex-start!important;justify-self:end;align-self:start;width:auto!important;max-width:100%;min-width:0;margin:0!important;padding:0!important;gap:4px}
+ #vn-technology-top #vn-viva .viva-trigger{flex-shrink:0;white-space:nowrap}
+ #vn-technology-top #vn-viva .viva-dialog{width:min(285px,100%);max-width:100%;flex:none;order:1}
+ .vn-technology-intro{width:min(1230px,96%);box-sizing:border-box;margin:12px auto;background:#14334e;border:1px solid #b79b54;border-radius:12px;padding:14px 16px;color:#fff;font:15px/1.5 Arial;text-align:left;min-height:0;height:auto}
+ .vn-technology-intro h2{color:#f6d476;margin:0 0 8px;font-size:20px}
+ .vn-technology-intro p{margin:6px 0}
+ @media(max-width:650px){#vn-technology-top{grid-template-columns:minmax(0,1fr);gap:8px}#vn-technology-top #vn-viva{grid-row:1;justify-self:end}#vn-technology-top .vn-technology-welcome{grid-row:2}}
+ </style>`;
+
+ let header=block(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/).replace(/href="#(?!vn-vertical-links\b)([^"]+)"/g,'href="/#$1"').replace('>10 verticais<','>9 outras verticais<').replace('href="/#noticias"','href="#vn-vertical-front"').replace('href="/#entrevistas"','href="/#entrevistas"');
+ const stats=block(/<section id="vn-regua-numeros"[\s\S]*?<\/section><script>[\s\S]*?<\/script>/);
+ let nav=block(/<section id="vn-vertical-links"[\s\S]*?<\/section>/).replace('CONHEÇA AS 10 VERTICAIS DO VOZ NEWS BRASIL','CONHEÇA AS OUTRAS 9 VERTICAIS DO VOZ NEWS BRASIL').replace(/<a href="\/(?:tecnologia-ia-midia)\/"[^>]*>[\s\S]*?<\/a>/g,'').replace('Dez portais especializados','Outras nove verticais').replace('</style>','@media(min-width:1001px){#vn-vertical-links .vn-v-grid{grid-template-columns:repeat(9,minmax(0,1fr))}}</style>');
+ const banner=block(/<section id="vn-paulo-entrevistas"[\s\S]*?<\/section>/);
+ const trigger=block(/<button type="button" class="viva-trigger"[\s\S]*?<\/button>/);
+ const vcss=block(/<aside id="vn-viva"[^>]*><style>[\s\S]*?<\/style>/).replace(/^<aside[^>]*>/,'');
+ const orig=block(/<aside id="vn-viva"[\s\S]*?<\/aside>/);
+ const audio=orig.match(/<audio\b[^>]*>/)[0];
+
+ const intro='Bem-vindo à vertical Tecnologia, IA e Mídia do Voz News Brasil. Acompanhe ciência, inteligência artificial, inovação, transformação digital, comunicação e tecnologia para empresas. Confira as reportagens sobre o MCTI, a análise de Paulo Fayad e as entrevistas do acervo da TV Voz de Brasília. Conheça também as empresas e soluções que fazem parte deste universo.';
+ const introPanel=`<div class="vn-technology-intro"><h2>Bem-vindo a Tecnologia, IA e Mídia</h2><p>${esc(intro)}</p><p><a href="#vn-vertical-front" style="color:#ffe08a;font-weight:bold">Últimas notícias →</a> · <a href="#mcti-capa" style="color:#ffe08a;font-weight:bold">Especial MCTI →</a> · <a href="#entrevistas" style="color:#ffe08a;font-weight:bold">Entrevistas →</a> · <a href="#pesquisa-empresas" style="color:#ffe08a;font-weight:bold">Empresas →</a></p></div>`;
+ const player=`<aside id="vn-viva" aria-label="VIVA na vertical Tecnologia, IA e Mídia">${vcss}${trigger}<div class="viva-dialog" id="viva-dialog" hidden>${audio}</audio><p>Apresentação geral · Voz original da VIVA</p><details><summary>Apresentação específica de Tecnologia — leia o texto</summary><p>${esc(intro)}</p></details></div></aside>`;
+ const brands=[['Microsoft','https://www.microsoft.com/pt-br','Soluções para produtividade','https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=750&q=85'],['Samsung','https://www.samsung.com/br','Inovação para sua vida','https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=750&q=85'],['Dell','https://www.dell.com/pt-br','Tecnologia para empresas','https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=750&q=85'],['Intelbras','https://www.intelbras.com/pt-br','Conectividade e segurança','https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=750&q=85']];
+ const commercial=`<section id="vn-technology-brands"><h2>Empresas e marcas em destaque — Tecnologia</h2><div class="brand-grid">${brands.map(([name,url,desc,photo])=>`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><img class="brand-photo" src="${esc(photo)}" alt="Imagem ilustrativa do setor" loading="lazy"><span class="brand-logo"><img src="https://www.google.com/s2/favicons?sz=64&amp;domain=${esc(new URL(url).hostname)}" alt="">${esc(name)}</span><span>${esc(desc)}</span><b>Conhecer empresa →</b></a>`).join('')}</div><small>Vitrine editorial de marcas reais; imagens ilustrativas do setor.</small></section>`;
+ const extraCss=`<style>#vn-technology-brands .brand-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#vn-technology-brands .brand-photo{width:100%;height:180px;object-fit:cover;border-radius:7px}#vn-technology-top .vn-technology-welcome strong{font-size:clamp(25px,3.8vw,45px)}.vn-energy-pattern,.voznews-metrics,.vertical-identidade,body>main>section.hero{display:none!important}.vn-masthead-20261213{position:relative!important;top:auto!important;overflow:visible!important;max-width:none!important;width:100%!important}.vn-masthead-20261213 img{animation:none!important}.vn-masthead-20261213 #vn-technology-top #vn-viva{grid-column:2;grid-row:1;position:relative!important;inset:auto!important}.vn-masthead-20261213 #vn-regua-numeros{position:relative!important} @media(max-width:1000px){#vn-technology-brands .brand-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){#vn-technology-brands .brand-grid{grid-template-columns:1fr}.vn-masthead-20261213 #vn-technology-top #vn-viva{grid-column:1;grid-row:1}}</style>`;
+ const js=`<script>(()=>{const p=document.getElementById('vn-viva'),b=p.querySelector('.viva-trigger'),d=p.querySelector('.viva-dialog'),a=p.querySelector('audio'),l=b.querySelector('b');const paths=['energia','moveis-decoracao','justica-seguranca-cidadania','mobilidade','tecnologia-ia-midia','saude-beleza','economia-negocios-consumo','gastronomia','educacao-carreiras-cultura','estilo-esporte-experiencias'],times=[40.7,41.2,42.9,44.7,46.4,48.6,49.9,51.7,53.4,55.2,56.9];const cues=paths.map((x,i)=>[times[i],times[i+1],x==='tecnologia-ia-midia'?'.vn-technology-intro':'#vn-vertical-links a[href="/'+x+'/"]']);let active=-1;function clear(){document.querySelectorAll('.vn-technology-active').forEach(x=>x.classList.remove('vn-technology-active'));active=-1}function sync(){if(a.paused||a.ended)return clear();const i=cues.findIndex(c=>a.currentTime>=c[0]&&a.currentTime<c[1]);if(i===active)return;clear();if(i<0)return;active=i;const nodes=[...document.querySelectorAll(cues[i][2])];nodes.forEach(x=>x.classList.add('vn-technology-active'));if(nodes[0]){const r=nodes[0].getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)nodes[0].scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}}b.onclick=()=>{d.hidden=false;b.setAttribute('aria-expanded','true');if(a.paused){if(a.ended)a.currentTime=0;a.play().catch(()=>{l.textContent='▶ Tentar novamente'})}else a.pause()};a.onplay=()=>{l.textContent='Ⅱ Pausar VIVA';p.dataset.playing='true';sync()};a.onpause=()=>{l.textContent='▶ Continuar';p.dataset.playing='false';clear()};a.onended=()=>{l.textContent='▶ Ouvir novamente';p.dataset.playing='false';clear()};a.ontimeupdate=sync;a.onseeked=sync;const m=document.getElementById('menuToggle'),n=document.getElementById('siteMenu');if(m&&n)m.onclick=()=>m.setAttribute('aria-expanded',String(n.classList.toggle('vn-open')));})();</script>`;
+
+ h=h.replace(/<script\b[^>]*src=["']\/premium-verticais-2026\.js["'][^>]*><\/script>/g,'');
+ h=h.replace(/<nav id="vn-other-verticals"[\s\S]*?<\/nav>/,'');
+ const top='<div id="vn-technology-top"><div class="vn-technology-welcome">VOZ NEWS BRASIL • VERTICAL ESPECIALIZADA<strong>TECNOLOGIA, IA E MÍDIA</strong></div>'+player+'</div>';
+ const opening=header.replace(/<\/header>$/i,()=>css+extraCss+top+stats+'</header>')+introPanel+nav+banner+commercial+js;
+ if(!/<header\b[^>]*>[\s\S]*?<\/header>/i.test(h))throw Error('Tecnologia: cabeçalho ausente');
+ h=h.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,'');
+ const front=h.match(/<section id="vn-vertical-front">[\s\S]*?<\/section>/)?.[0];
+ if(!front)throw Error('Tecnologia: notícias recentes ausentes');
+ h=h.replace(front,'');
+ h=h.replace(/<body\b[^>]*>/i,m=>m+opening+front);
+ if(!h.includes('id="mcti-capa"')||!h.includes('id="analise-paulo-fayad"')||!h.includes('id="editorias"'))throw Error('Tecnologia: conteúdo editorial ausente');
+ const masthead=h.match(/<header class="site-header vn-masthead-20261213">[\s\S]*?<\/header>/)?.[0]||'';
+ if(!masthead.includes('id="vn-technology-top"')||!masthead.includes('id="vn-viva"')||masthead.indexOf('id="vn-viva"')>masthead.indexOf('id="vn-regua-numeros"'))throw Error('Tecnologia: VIVA precisa estar no cabeçalho antes dos indicadores');
+ fs.writeFileSync(file,openVerticalLinks(h));
+ console.log('Tecnologia: padrão Voz News, VIVA no alto à direita, régua, reportagens e diretórios preservados');
+ })();
