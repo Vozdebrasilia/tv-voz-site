@@ -18,10 +18,10 @@ require('./verticais-capa.cjs');
 visit('.');
 
 
-// Health only. Reuse the completed recording, never charge on page views.
-// Generation is limited to an explicitly requested production commit and included quota.
+
+// Static Portuguese narration: open-weight Kokoro, no metered TTS API.
 (async function healthVoice(){
- const file='saude-beleza/index.html', asset='saude-beleza/viva-saude-20261215.mp3';
+ const file='saude-beleza/index.html',asset='saude-beleza/viva-saude-20261215.wav';
  const url='https://www.voznewsbrasil.com.br/'+asset;
  if(!fs.existsSync(file))return;
  let html=fs.readFileSync(file,'utf8');
@@ -29,33 +29,45 @@ visit('.');
  if(!section){console.log('VIVA Saúde: apresentação ausente');return}
  const spoken=section[0].match(/<p>([\s\S]*?)<\/p>/)?.[1];
  if(!spoken)return;
- const text=spoken.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
- const isAudio=(type,bytes)=>/^audio\/(?:mpeg|mp3)/i.test(type||'')&&bytes.length>20000;
+ const text=spoken.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\b2026\b/g,'dois mil e vinte e seis').replace(/\b2027\b/g,'dois mil e vinte e sete');
+ const valid=b=>b.length>1000000&&b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WAVE';
  let bytes=null;
- try{const old=await fetch(url,{signal:AbortSignal.timeout(8000)});if(old.ok&&/^audio\//i.test(old.headers.get('content-type')||'')){const b=Buffer.from(await old.arrayBuffer());if(isAudio(old.headers.get('content-type'),b))bytes=b}}catch{}
+ try{const old=await fetch(url,{signal:AbortSignal.timeout(8000)});if(old.ok&&/^audio\//i.test(old.headers.get('content-type')||'')){const b=Buffer.from(await old.arrayBuffer());if(valid(b))bytes=b}}catch{}
  if(!bytes){
-  if(process.env.VERCEL_ENV!=='production'||!String(process.env.VERCEL_GIT_COMMIT_MESSAGE||'').startsWith('Saúde: narração natural com franquia existente, sem excedentes')){console.log('VIVA Saúde: sem áudio armazenado; geração não autorizada neste build');return}
-  const key=process.env.ELEVENLABS_API_KEY;if(!key){console.log('VIVA Saúde: integração indisponível');return}
-  const headers={'xi-api-key':key};
-  const sub=await fetch('https://api.elevenlabs.io/v1/user/subscription',{headers,signal:AbortSignal.timeout(10000)});
-  if(!sub.ok){console.log('VIVA Saúde: não foi possível verificar franquia; nenhuma geração');return}
-  const s=await sub.json();
-  const remaining=Number(s.character_limit)-Number(s.character_count);
-  if(!['starter','creator','pro','scale','business','enterprise'].includes(String(s.tier).toLowerCase())||s.status!=='active'||!Number.isFinite(remaining)||remaining<text.length*2+100||s.can_extend_character_limit!==false){console.log('VIVA Saúde: franquia comercial sem excedentes não confirmada; nenhuma geração');return}
-  const voices=await fetch('https://api.elevenlabs.io/v2/voices?category=premade&page_size=100',{headers,signal:AbortSignal.timeout(10000)});
-  if(!voices.ok){console.log('VIVA Saúde: catálogo indisponível');return}
-  const v=(await voices.json()).voices||[];
-  const female=v.filter(x=>String(x.labels?.gender).toLowerCase()==='female'&&x.category==='premade');
-  const voice=female.find(x=>/brazil|brasil|portuguese/i.test(JSON.stringify(x.labels)))||female.find(x=>/narrat|convers|warm/i.test(JSON.stringify(x.labels)))||female[0];
-  if(!voice?.voice_id){console.log('VIVA Saúde: voz feminina indisponível');return}
-  const audio=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice.voice_id)+'?output_format=mp3_44100_128',{method:'POST',headers:{...headers,'content-type':'application/json',accept:'audio/mpeg'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2',language_code:'pt',voice_settings:{stability:0.55,similarity_boost:0.75,style:0.2,use_speaker_boost:true}}),signal:AbortSignal.timeout(50000)});
-  if(!audio.ok){console.log('VIVA Saúde: geração recusada ('+audio.status+')');return}
-  const b=Buffer.from(await audio.arrayBuffer());if(!isAudio(audio.headers.get('content-type'),b)){console.log('VIVA Saúde: resposta não é áudio válido');return}bytes=b;
+  if(process.env.VERCEL_ENV!=='production'||!String(process.env.VERCEL_GIT_COMMIT_MESSAGE||'').startsWith('Saúde: gravar narração completa com voz neural aberta')){console.log('VIVA Saúde: sem gravação armazenada');return}
+  const os=require('node:os'),{spawnSync}=require('node:child_process');
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'viva-saude-'));
+  const env={PATH:process.env.PATH,HOME:tmp,TMPDIR:tmp,LANG:'C.UTF-8',PYTHONUTF8:'1',OMP_NUM_THREADS:'2',OPENBLAS_NUM_THREADS:'2',MKL_NUM_THREADS:'2'};
+  const run=(cmd,args,timeout)=>{const a=spawnSync(cmd,args,{cwd:tmp,env,timeout,encoding:'utf8',maxBuffer:2000000});if(a.status!==0){console.log('VIVA Saúde: etapa '+cmd.split('/').pop()+' falhou: '+String(a.stderr||a.error?.message||'').split('\n').slice(-5).join(' ').slice(0,500));throw Error('Etapa de voz não concluída')}};
+  try{
+   run('python3',['-m','venv',path.join(tmp,'venv')],30000);
+   const python=path.join(tmp,'venv','bin','python');
+   run(python,['-m','pip','install','--disable-pip-version-check','--quiet','--only-binary=:all:','kokoro-onnx==0.6.1'],120000);
+   fs.writeFileSync(path.join(tmp,'texto.txt'),text);
+   fs.writeFileSync(path.join(tmp,'gerar.py'),[
+    'import urllib.request, pathlib, wave, numpy as np',
+    'from kokoro_onnx import Kokoro',
+    'root = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/"',
+    'for name in ["kokoro-v1.0.int8.onnx", "voices-v1.0.bin"]:',
+    '    urllib.request.urlretrieve(root + name, name)',
+    'tts = Kokoro("kokoro-v1.0.int8.onnx", "voices-v1.0.bin")',
+    'text = pathlib.Path("texto.txt").read_text(encoding="utf8")',
+    'samples, rate = tts.create(text, voice="pf_dora", speed=0.96, lang="pt-br")',
+    'samples = np.asarray(samples).reshape(-1)',
+    'assert len(samples) / rate > 35, "Narração incompleta"',
+    'pcm = (np.clip(samples, -1, 1)*32767).astype("<i2")',
+    'with wave.open("viva.wav", "wb") as f:',
+    '    f.setnchannels(1); f.setsampwidth(2); f.setframerate(rate); f.writeframes(pcm.tobytes())'
+   ].join('\n'));
+   console.log('VIVA Saúde: gerando gravação neural brasileira sem API paga');
+   run(python,['gerar.py'],180000);
+   const b=fs.readFileSync(path.join(tmp,'viva.wav'));if(!valid(b))throw Error('Áudio inválido');bytes=b;
+  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
  }
  fs.writeFileSync(asset,bytes);
  const updated=section[0].replace('<h2>Saúde e Bem-Estar</h2>','<h2>Saúde e Bem-Estar</h2><audio id="vn-health-narracao" controls preload="metadata" src="/'+asset+'" style="width:100%;margin:8px 0" aria-label="Narração completa da VIVA"></audio>');
  html=html.replace(section[0],updated);
  html=html.replace(/<button type="button" class="viva-trigger"[\s\S]*?<\/button>/,m=>m.replace('Apresentação','▶ Ouvir a VIVA'));
  const player="<script>(()=>{const a=document.getElementById('vn-health-narracao'),p=document.getElementById('vn-health-presentation'),b=document.querySelector('#vn-viva .viva-trigger'),close=p.querySelector('button');b.addEventListener('click',()=>{if(p.hidden)a.pause();else a.play().catch(()=>{})});close.addEventListener('click',()=>a.pause());})();</script>";
- html=html.replace(/<\/body>/i,m=>player+m);fs.writeFileSync(file,html);console.log('VIVA Saúde: MP3 completo instalado ('+bytes.length+' bytes)');
-})().catch(()=>console.log('VIVA Saúde: integração indisponível; portal preservado'));
+ html=html.replace(/<\/body>/i,m=>player+m);fs.writeFileSync(file,html);console.log('VIVA Saúde: WAV completo instalado ('+bytes.length+' bytes)');
+})().catch(()=>console.log('VIVA Saúde: gravação não concluída; portal preservado'));
