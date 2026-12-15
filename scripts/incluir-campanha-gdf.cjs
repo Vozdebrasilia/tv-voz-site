@@ -21,7 +21,7 @@ visit('.');
 
 // Static Portuguese narration: open-weight Kokoro, no metered TTS API.
 (async function healthVoice(){
- const file='saude-beleza/index.html',asset='saude-beleza/viva-saude-20261215.wav';
+ const file='saude-beleza/index.html',asset='saude-beleza/viva-saude-20261215-flori.wav';
  const url='https://www.voznewsbrasil.com.br/'+asset;
  if(!fs.existsSync(file))return;
  let html=fs.readFileSync(file,'utf8');
@@ -29,12 +29,12 @@ visit('.');
  if(!section){console.log('VIVA Saúde: apresentação ausente');return}
  const spoken=section[0].match(/<p>([\s\S]*?)<\/p>/)?.[1];
  if(!spoken)return;
- const text=spoken.replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\b2026\b/g,'dois mil e vinte e seis').replace(/\b2027\b/g,'dois mil e vinte e sete');
+ const text=spoken.replace(/Flory\b/g,'Florí').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/\b2026\b/g,'dois mil e vinte e seis').replace(/\b2027\b/g,'dois mil e vinte e sete');
  const valid=b=>b.length>1000000&&b.subarray(0,4).toString()==='RIFF'&&b.subarray(8,12).toString()==='WAVE';
  let bytes=null;
  try{const old=await fetch(url,{signal:AbortSignal.timeout(8000)});if(old.ok&&/^audio\//i.test(old.headers.get('content-type')||'')){const b=Buffer.from(await old.arrayBuffer());if(valid(b))bytes=b}}catch{}
  if(!bytes){
-  if(process.env.VERCEL_ENV!=='production'||!String(process.env.VERCEL_GIT_COMMIT_MESSAGE||'').startsWith('Saúde: gravar narração completa com voz neural aberta')){console.log('VIVA Saúde: sem gravação armazenada');return}
+  if(process.env.VERCEL_ENV!=='production'||!String(process.env.VERCEL_GIT_COMMIT_MESSAGE||'').startsWith('Saúde: corrigir pronúncia de Florí')){console.log('VIVA Saúde: sem gravação armazenada');return}
   const os=require('node:os'),{spawnSync}=require('node:child_process');
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'viva-saude-'));
   const env={PATH:process.env.PATH,HOME:tmp,TMPDIR:tmp,LANG:'C.UTF-8',PYTHONUTF8:'1',OMP_NUM_THREADS:'2',OPENBLAS_NUM_THREADS:'2',MKL_NUM_THREADS:'2'};
@@ -65,7 +65,7 @@ visit('.');
   }finally{fs.rmSync(tmp,{recursive:true,force:true})}
  }
  fs.writeFileSync(asset,bytes);
- const updated=section[0].replace('<h2>Saúde e Bem-Estar</h2>','<h2>Saúde e Bem-Estar</h2><audio id="vn-health-narracao" controls preload="metadata" src="/'+asset+'" style="width:100%;margin:8px 0" aria-label="Narração completa da VIVA"></audio>');
+ const updated=section[0].replace(/<p>([\s\S]*?)<\/p>/,'<p hidden style="display:none!important">$1</p>').replace('<h2>Saúde e Bem-Estar</h2>','<h2>Saúde e Bem-Estar</h2><audio id="vn-health-narracao" controls preload="metadata" src="/'+asset+'" style="width:100%;margin:8px 0" aria-label="Narração completa da VIVA"></audio>');
  html=html.replace(section[0],updated);
  html=html.replace(/<button type="button" class="viva-trigger"[\s\S]*?<\/button>/,m=>m.replace('Apresentação','▶ Ouvir a VIVA'));
  const player="<script>(()=>{const a=document.getElementById('vn-health-narracao'),p=document.getElementById('vn-health-presentation'),b=document.querySelector('#vn-viva .viva-trigger'),close=p.querySelector('button');b.addEventListener('click',()=>{if(p.hidden)a.pause();else a.play().catch(()=>{})});close.addEventListener('click',()=>a.pause());})();</script>";
