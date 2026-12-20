@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const tag = '<script src="/gdf-entregas-333919.js" defer></script>';
+const photoCreditStyle = "<style id=\"voz-creditos-discretos\">/* Crédito de fotografia: discreto, na base direita, sem tarja. */\nfigure:has(> figcaption[style*=\"vertical-rl\"]),#edicao-2026-12-03 figure,#boletim-3011-agendas figure,#voz-edicao-3011 figure{display:block!important;grid-template-columns:none!important}\nfigcaption[style*=\"vertical-rl\"],#vn-edicao-2012 figcaption,#vn-edicao-1912 figcaption,#voz-edicao-1912 figcaption,#edicao-2026-12-03 figcaption,#boletim-3011-agendas figcaption,#voz-edicao-3011 figcaption,main>figure>figcaption{position:static!important;display:block!important;writing-mode:horizontal-tb!important;max-width:100%;max-height:none!important;background:transparent!important;color:#64748b!important;text-align:right!important;font:10px/1.25 Arial,sans-serif!important;padding:3px 7px!important;overflow-wrap:anywhere;border:0!important;border-radius:0!important}\n#edicao-2026-12-03 figcaption,#boletim-3011-agendas figcaption,#voz-edicao-3011 figcaption{color:#b4c0ce!important}\n</style>";
 function visit(dir) {
   for (const item of fs.readdirSync(dir, {withFileTypes: true})) {
     if (item.name.startsWith('.') || item.name === 'node_modules') continue;
@@ -9,7 +10,8 @@ function visit(dir) {
     else if (item.isFile() && /\.html?$/i.test(item.name)) {
       const html = fs.readFileSync(file, 'utf8');
       const clean = html.replace(/<script\b[^>]*\bsrc=["'](?:\/|\.\/)?leite-materno-2026\.js(?:\?[^"']*)?["'][^>]*>\s*<\/script>/gi, '');
-      const output = clean.includes(tag) ? clean : clean.replace(/<body\b[^>]*>/i, body => body + tag);
+      let output = clean.includes(tag) ? clean : clean.replace(/<body\b[^>]*>/i, body => body + tag);
+      if (/<figcaption\b/i.test(output) && !output.includes('id="voz-creditos-discretos"')) output = output.replace(/<\/head>/i, end => photoCreditStyle + end);
       if (output !== html) fs.writeFileSync(file, output);
     }
   }
