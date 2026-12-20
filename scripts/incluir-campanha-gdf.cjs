@@ -15,6 +15,7 @@ function visit(dir) {
   }
 }
 require('./verticais-capa.cjs');
+require('./edicao-2026-12-20.cjs');
 visit('.');
 
 
