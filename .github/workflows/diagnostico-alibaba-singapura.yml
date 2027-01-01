@@ -1,0 +1,48 @@
+name: Diagnostico Alibaba Singapore (somente leitura)
+on:
+  push:
+    branches: [diagnostico-alibaba-singapura-20270101]
+    paths: ['.github/workflows/diagnostico-alibaba-singapura.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verificar autenticacao sem gerar midia
+        env:
+          DASHSCOPE_API_KEY: ${{ secrets.DASHSCOPE_API_KEY }}
+          WAN_SINGAPORE_API_KEY: ${{ secrets.WAN_SINGAPORE_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.error, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          op = urllib.request.build_opener(NoRedirect)
+          for var in ('WAN_SINGAPORE_API_KEY','DASHSCOPE_API_KEY'):
+              key = os.environ.get(var,'').strip()
+              if not key:
+                  print(var + ': ausente')
+                  continue
+              print(var + ': cadastrada')
+              for region, host in [('Singapura','dashscope-intl.aliyuncs.com'),('Pequim','dashscope.aliyuncs.com')]:
+                  # GET de identificador sentinela: apenas consulta, nao cria tarefa nem gera video.
+                  req=urllib.request.Request('https://'+host+'/api/v1/tasks/00000000-0000-0000-0000-000000000000',headers={'Authorization':'Bearer '+key})
+                  try:
+                      with op.open(req,timeout=15) as res:
+                          stat=res.status
+                          body=json.loads(res.read(16000))
+                  except urllib.error.HTTPError as err:
+                      stat=err.code
+                      try: body=json.loads(err.read(16000))
+                      except Exception: body={}
+                  except Exception as err:
+                      print(region, 'Falha de transporte:',type(err).__name__)
+                      continue
+                  code=str(body.get('code','sem_codigo'))[:100]
+                  status=str((body.get('output') or {}).get('task_status',''))[:40]
+                  if key in code or key in status: code='redigido'; status=''
+                  print(region, 'HTTP', stat, 'codigo', code, 'status', status)
+          PY
