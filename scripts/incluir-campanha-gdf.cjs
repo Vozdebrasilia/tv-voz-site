@@ -18,6 +18,22 @@ function visit(dir) {
 }
 require('./verticais-capa.cjs');
 require('./edicao-2026-12-20.cjs');
+
+// Preserva o acesso à série infantil mesmo quando a capa da vertical é recomposta.
+(function preservarAbaNina(){
+ const files=['index.html','energia/index.html','moveis-decoracao/index.html','poder-justica-cidadania/index.html','justica-seguranca-cidadania/index.html','mobilidade/index.html','tecnologia-ia-midia/index.html','saude-beleza/index.html','economia-negocios-consumo/index.html','gastronomia/index.html','educacao-carreiras-cultura/index.html','estilo-esporte-experiencias/index.html'];
+ const href='/nina-turma-da-natureza.html';
+ const link='<nav aria-label="Série infantil" style="max-width:1230px;margin:10px auto;padding:0 16px"><a href="'+href+'" style="display:inline-block;background:#174936;color:white;padding:10px 16px;border:1px solid #b7d67c;border-radius:8px;font:700 14px Arial,sans-serif;text-decoration:none">Nina — Turma da Natureza</a></nav>';
+ for(const file of files){
+   if(!fs.existsSync(file))continue;
+   let html=fs.readFileSync(file,'utf8');
+   if(html.includes('href="'+href+'"'))continue;
+   if(/<\/header>/i.test(html))html=html.replace(/<\/header>/i,m=>m+link);
+   else html=html.replace(/<body\b[^>]*>/i,m=>m+link);
+   fs.writeFileSync(file,html);
+ }
+})();
+
 visit('.');
 
 
